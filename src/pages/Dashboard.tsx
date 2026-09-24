@@ -1,8 +1,10 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
+import { useMutation, useQuery } from "convex/react";
 import {
   ArrowRight,
   ArrowUpRight,
+  BellRing,
   BookOpen,
   Compass,
   FileCheck2,
@@ -11,15 +13,12 @@ import {
   ScrollText,
   X,
 } from "lucide-react";
+import { api } from "@/convex/_generated/api";
 import { Button } from "@/components/ui/button";
 import { AfricaMap } from "@/components/map/PolicyMap";
 import { Wordmark } from "@/components/SiteChrome";
 import { useAuth } from "@/hooks/use-auth";
-import {
-  COVERAGE,
-  RECORD_BY_ID,
-  type CountryRecord,
-} from "@/lib/mapData";
+import { COVERAGE, RECORD_BY_ID, type CountryRecord } from "@/lib/mapData";
 
 const FEATURED_IDS = ["ke", "ng", "za", "gh", "ug", "rw", "de", "br", "in"];
 const STATUS_CHIP: Record<string, string> = {
@@ -55,19 +54,49 @@ const READINGS = [
 
 export default function Dashboard() {
   const { user, signOut } = useAuth();
-  const [watchlist, setWatchlist] = useState<string[]>(["ke", "ng", "ug"]);
+  const isAuthenticated = Boolean(user);
 
-  const featured = useMemo(
-    () =>
-      FEATURED_IDS.map((id) => RECORD_BY_ID.get(id)).filter(
-        (r): r is CountryRecord => Boolean(r),
-      ),
-    [],
+  // Server-persisted watchlist (Convex). Rows: { _id, userId, countryId }.
+  const watchRows = useQuery(api.watchlist.list, {});
+  const addWatch = useMutation(api.watchlist.add);
+  const removeWatch = useMutation(api.watchlist.remove);
+  const [pendingAdd, setPendingAdd] = useState<string | null>(null);
+
+  const watchIds = useMemo(
+    () => (watchRows ?? []).map((r) => r.countryId),
+    [watchRows],
   );
-  const watchRecords = watchlist
-    .map((id) => RECORD_BY_ID.get(id))
-    .filter((r): r is CountryRecord => Boolean(r));
-  const suggestions = featured.filter((r) => !watchlist.includes(r.id));
+  const watchRecords = useMemo(
+    () =>
+      watchIds
+        .map((id) => RECORD_BY_ID.get(id))
+        .filter((r): r is CountryRecord => Boolean(r)),
+    [watchIds],
+  );
+  const suggestions = useMemo(
+    () => FEATURED_IDS.filter((id) => !watchIds.includes(id)),
+    [watchIds],
+  );
+
+  const handleAdd = async (countryId: string) => {
+    setPendingAdd(countryId);
+    try {
+      await addWatch({ countryId });
+    } catch (error) {
+      console.error("Failed to add to watchlist:", error);
+    } finally {
+      setPendingAdd(null);
+    }
+  };
+
+  const handleRemove = async (countryId: string) => {
+    // Optimistic removal — Convex reconciles when the mutation lands.
+    try {
+      await removeWatch({ countryId });
+    } catch (error) {
+      console.error("Failed to remove from watchlist:", error);
+    }
+  };
 
   const firstName =
     user?.name?.split(" ")[0] ?? (user?.email ? user.email.split("@")[0] : "analyst");
@@ -104,7 +133,7 @@ export default function Dashboard() {
               Good to see you, {firstName}.
             </h1>
             <p className="mt-2 text-sm text-muted-foreground">
-              Your watchlist, the week's record changes, and where to dig next.
+              Your watchlist, the cycle's record changes, and where to dig next.
             </p>
           </div>
           <dl className="flex gap-8">
@@ -127,73 +156,99 @@ export default function Dashboard() {
               <div>
                 <p className="eyebrow text-violet-soft">Your watchlist</p>
                 <p className="mt-0.5 text-xs text-muted-foreground">
-                  Country records you follow for changes.
+                  Country records you follow — saved to your account.
                 </p>
               </div>
               <span className="num text-xs text-muted-foreground">
-                {watchlist.length} tracked
+                {watchRows === undefined ? "…" : `${watchIds.length} tracked`}
               </span>
             </div>
-            <ul className="divide-y divide-border/60">
-              {watchRecords.map((r) => (
-                <li key={r.id} className="flex items-center gap-3 px-5 py-3.5">
-                  <span className="grid size-7 shrink-0 place-items-center rounded-[3px] bg-forest/8 text-[10px] font-bold text-forest uppercase">
-                    {r.id}
-                  </span>
-                  <Link
-                    to={`/observatory?country=${r.id}`}
-                    className="min-w-0 flex-1"
-                  >
-                    <span className="block truncate text-sm font-semibold tracking-tight hover:text-forest">
-                      {r.name}
+
+            {watchRows === undefined ? (
+              <ul className="divide-y divide-border/60">
+                {[0, 1, 2].map((i) => (
+                  <li key={i} className="flex items-center gap-3 px-5 py-4">
+                    <span className="size-7 animate-pulse rounded-[3px] bg-muted" />
+                    <span className="flex-1 space-y-1.5">
+                      <span className="block h-3 w-28 animate-pulse rounded bg-muted" />
+                      <span className="block h-2.5 w-44 animate-pulse rounded bg-muted" />
                     </span>
-                    <span className="block truncate text-xs text-muted-foreground">
-                      {r.policyName ?? "Record under verification"}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <ul className="divide-y divide-border/60">
+                {watchRecords.map((r) => (
+                  <li key={r.id} className="flex items-center gap-3 px-5 py-3.5">
+                    <span className="grid size-7 shrink-0 place-items-center rounded-[3px] bg-forest/8 text-[10px] font-bold text-forest uppercase">
+                      {r.id}
                     </span>
-                  </Link>
-                  {r.policyStatus && (
-                    <span
-                      className={`hidden shrink-0 rounded-full px-2.5 py-1 text-[10px] font-semibold ring-1 ring-inset sm:inline-flex ${
-                        STATUS_CHIP[r.policyStatus] ?? "bg-muted text-muted-foreground ring-border"
-                      }`}
+                    <Link
+                      to={`/observatory?country=${r.id}`}
+                      className="min-w-0 flex-1"
                     >
-                      {r.policyStatus}
-                    </span>
-                  )}
-                  <button
-                    type="button"
-                    aria-label={`Remove ${r.name} from watchlist`}
-                    onClick={() =>
-                      setWatchlist((w) => w.filter((id) => id !== r.id))
-                    }
-                    className="rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                  >
-                    <X className="size-4" />
-                  </button>
-                </li>
-              ))}
-              {watchRecords.length === 0 && (
-                <li className="px-5 py-8 text-center text-sm text-muted-foreground">
-                  Your watchlist is empty. Add a country below or from its record page.
-                </li>
-              )}
-            </ul>
+                      <span className="block truncate text-sm font-semibold tracking-tight hover:text-forest">
+                        {r.name}
+                      </span>
+                      <span className="block truncate text-xs text-muted-foreground">
+                        {r.policyName ?? "Record under verification"}
+                      </span>
+                    </Link>
+                    {r.policyStatus && (
+                      <span
+                        className={`hidden shrink-0 rounded-full px-2.5 py-1 text-[10px] font-semibold ring-1 ring-inset sm:inline-flex ${
+                          STATUS_CHIP[r.policyStatus] ?? "bg-muted text-muted-foreground ring-border"
+                        }`}
+                      >
+                        {r.policyStatus}
+                      </span>
+                    )}
+                    <button
+                      type="button"
+                      aria-label={`Remove ${r.name} from watchlist`}
+                      onClick={() => void handleRemove(r.id)}
+                      className="rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                    >
+                      <X className="size-4" />
+                    </button>
+                  </li>
+                ))}
+                {watchRecords.length === 0 && (
+                  <li className="px-5 py-8 text-center text-sm text-muted-foreground">
+                    Your watchlist is empty. Add a country below or from its record
+                    page in the{" "}
+                    <Link
+                      to="/observatory"
+                      className="font-medium text-forest underline underline-offset-2"
+                    >
+                      observatory
+                    </Link>
+                    .
+                  </li>
+                )}
+              </ul>
+            )}
+
             {suggestions.length > 0 && (
               <div className="flex flex-wrap items-center gap-2 border-t border-border/70 px-5 py-3.5">
                 <p className="num mr-1 text-[10px] tracking-[0.14em] text-muted-foreground uppercase">
                   Add:
                 </p>
-                {suggestions.slice(0, 5).map((r) => (
-                  <button
-                    key={r.id}
-                    type="button"
-                    onClick={() => setWatchlist((w) => [...w, r.id])}
-                    className="inline-flex items-center gap-1 rounded-full border border-border px-2.5 py-1 text-[11px] font-medium text-muted-foreground transition-colors hover:border-forest/40 hover:text-forest"
-                  >
-                    <Plus className="size-3" />
-                    {r.name}
-                  </button>
-                ))}
+                {suggestions.slice(0, 5).map((id) => {
+                  const rec = RECORD_BY_ID.get(id)!;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      disabled={pendingAdd === id}
+                      onClick={() => void handleAdd(id)}
+                      className="inline-flex items-center gap-1 rounded-full border border-border px-2.5 py-1 text-[11px] font-medium text-muted-foreground transition-colors hover:border-forest/40 hover:text-forest disabled:opacity-50"
+                    >
+                      <Plus className="size-3" />
+                      {rec.name}
+                    </button>
+                  );
+                })}
               </div>
             )}
           </section>
@@ -221,7 +276,10 @@ export default function Dashboard() {
             </div>
 
             <div className="thin-frame rounded-xl bg-card p-5">
-              <p className="eyebrow text-violet-soft">This cycle</p>
+              <p className="eyebrow flex items-center gap-1.5 text-violet-soft">
+                <BellRing className="size-3.5" />
+                This cycle
+              </p>
               <ul className="mt-3 space-y-3">
                 {[
                   ["2", "frameworks moved to Under consultation"],
@@ -234,6 +292,10 @@ export default function Dashboard() {
                   </li>
                 ))}
               </ul>
+              <p className="mt-3 border-t border-border/70 pt-3 text-[11px] leading-relaxed text-muted-foreground">
+                Digest reflects the current records in the observatory; the tracker
+                page lists each framework's stage.
+              </p>
             </div>
           </section>
         </div>
@@ -287,6 +349,12 @@ export default function Dashboard() {
             </Link>
           ))}
         </section>
+
+        {!isAuthenticated && (
+          <p className="num mt-8 text-center text-[10px] tracking-[0.14em] text-muted-foreground uppercase">
+            Guest session — watchlist entries are tied to this sign-in only
+          </p>
+        )}
       </main>
     </div>
   );

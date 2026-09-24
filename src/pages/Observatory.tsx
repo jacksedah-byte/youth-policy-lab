@@ -1,11 +1,21 @@
 import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router";
-import { Map as MapIcon, Table2, ExternalLink, Search } from "lucide-react";
+import { useMutation, useQuery } from "convex/react";
+import {
+  Map as MapIcon,
+  Table2,
+  ExternalLink,
+  Eye,
+  EyeOff,
+  Search,
+} from "lucide-react";
+import { api } from "@/convex/_generated/api";
 import { PageShell, PageIntro } from "@/components/SiteChrome";
 import { AfricaMap, WorldMap } from "@/components/map/PolicyMap";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useAuth } from "@/hooks/use-auth";
 import {
   COUNTRIES,
   GLOBAL_COUNTRIES,
@@ -36,6 +46,25 @@ export default function Observatory() {
   const [view, setView] = useState<"africa" | "world">("africa");
   const [query, setQuery] = useState("");
   const [subRegion, setSubRegion] = useState<SubRegionName | null>(null);
+
+  // Watchlist — Convex-backed for signed-in users.
+  const { isAuthenticated } = useAuth();
+  const watchRows = useQuery(api.watchlist.list, isAuthenticated ? {} : "skip");
+  const addWatch = useMutation(api.watchlist.add);
+  const removeWatch = useMutation(api.watchlist.remove);
+  const watchedIds = useMemo(
+    () => new Set((watchRows ?? []).map((r) => r.countryId)),
+    [watchRows],
+  );
+
+  const toggleWatch = async (countryId: string) => {
+    try {
+      if (watchedIds.has(countryId)) await removeWatch({ countryId });
+      else await addWatch({ countryId });
+    } catch (error) {
+      console.error("Watchlist update failed:", error);
+    }
+  };
 
   const selectCountry = (id: string | null) => {
     const next = new URLSearchParams(searchParams);
@@ -155,7 +184,13 @@ export default function Observatory() {
           {/* Detail panel */}
           <aside className="flex flex-col gap-4">
             {selected ? (
-              <CountryDetail rec={selected} onClear={() => selectCountry(null)} />
+              <CountryDetail
+                rec={selected}
+                onClear={() => selectCountry(null)}
+                watched={watchedIds.has(selected.id)}
+                onToggleWatch={() => void toggleWatch(selected.id)}
+                signedIn={isAuthenticated}
+              />
             ) : (
               <div className="thin-frame rounded-xl bg-card p-5">
                 <p className="eyebrow text-violet-soft">Country record</p>
@@ -297,9 +332,15 @@ export default function Observatory() {
 function CountryDetail({
   rec,
   onClear,
+  watched,
+  onToggleWatch,
+  signedIn,
 }: {
   rec: CountryRecord;
   onClear: () => void;
+  watched: boolean;
+  onToggleWatch: () => void;
+  signedIn: boolean;
 }) {
   const unavailable = rec.availability === "unavailable";
 
@@ -312,13 +353,38 @@ function CountryDetail({
           </p>
           <p className="mt-0.5 font-serif-display text-2xl leading-tight">{rec.name}</p>
         </div>
-        <button
-          type="button"
-          onClick={onClear}
-          className="rounded-md px-2 py-1 text-xs text-paper/70 transition-colors hover:bg-white/10 hover:text-paper"
-        >
-          Clear
-        </button>
+        <div className="flex shrink-0 items-center gap-1.5">
+          {signedIn ? (
+            <button
+              type="button"
+              onClick={onToggleWatch}
+              aria-pressed={watched}
+              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                watched
+                  ? "bg-sand text-forest-deep"
+                  : "text-paper/80 hover:bg-white/10 hover:text-paper"
+              }`}
+            >
+              {watched ? <Eye className="size-3.5" /> : <EyeOff className="size-3.5" />}
+              {watched ? "Tracking" : "Track"}
+            </button>
+          ) : (
+            <Link
+              to={`/auth?returnTo=${encodeURIComponent(`/observatory?country=${rec.id}`)}`}
+              className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium text-paper/80 transition-colors hover:bg-white/10 hover:text-paper"
+            >
+              <EyeOff className="size-3.5" />
+              Track
+            </Link>
+          )}
+          <button
+            type="button"
+            onClick={onClear}
+            className="rounded-md px-2 py-1 text-xs text-paper/70 transition-colors hover:bg-white/10 hover:text-paper"
+          >
+            Clear
+          </button>
+        </div>
       </div>
 
       {unavailable ? (

@@ -1,7 +1,16 @@
 import { useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router";
-import { ChevronDown, Menu, Search, X } from "lucide-react";
+import { ChevronDown, LogIn, LogOut, Menu, Search, UserRound, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { useAuth } from "@/hooks/use-auth";
 import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
@@ -58,6 +67,16 @@ export function Wordmark({ light = false }: { light?: boolean }) {
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
+  const { isLoading: authLoading, isAuthenticated, user, signOut } = useAuth();
+
+  const handleSignOut = async () => {
+    try {
+      await signOut();
+      navigate("/");
+    } catch (error) {
+      console.error("Sign out error:", error);
+    }
+  };
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/80 bg-paper/90 backdrop-blur-md">
@@ -95,10 +114,71 @@ export function SiteHeader() {
           </button>
           <Button
             asChild
-            className="hidden bg-forest text-paper hover:bg-forest-deep sm:inline-flex"
+            className="hidden bg-forest text-paper hover:bg-forest-deep md:inline-flex"
           >
             <Link to="/observatory">Explore the Data</Link>
           </Button>
+
+          {/* Auth-aware account menu */}
+          {authLoading ? (
+            <span className="num hidden text-[10px] tracking-[0.14em] text-muted-foreground uppercase lg:inline">
+              …
+            </span>
+          ) : isAuthenticated ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  type="button"
+                  className="inline-flex h-9 items-center gap-2 rounded-md border border-forest/20 bg-forest/5 px-2.5 text-forest transition-colors hover:bg-forest/10"
+                  aria-label="Account menu"
+                >
+                  <span className="grid size-5 place-items-center rounded-full bg-forest text-[9px] font-bold text-paper uppercase">
+                    {(user?.name ?? user?.email ?? "?").slice(0, 1)}
+                  </span>
+                  <ChevronDown className="hidden size-3.5 sm:inline" />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56">
+                <DropdownMenuLabel className="font-normal">
+                  <span className="block truncate text-sm font-medium text-foreground">
+                    {user?.name ?? "Signed in"}
+                  </span>
+                  {user?.email && (
+                    <span className="block truncate text-xs text-muted-foreground">
+                      {user.email}
+                    </span>
+                  )}
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link to="/dashboard" className="flex cursor-pointer items-center gap-2">
+                    <UserRound className="size-4" />
+                    Briefing room
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  onClick={handleSignOut}
+                  className="cursor-pointer text-destructive focus:text-destructive"
+                >
+                  <LogOut className="size-4" />
+                  Sign out
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : (
+            <Button
+              asChild
+              variant="outline"
+              className="hidden border-forest/30 text-forest hover:bg-forest/5 hover:text-forest md:inline-flex"
+            >
+              <Link to="/auth?returnTo=%2Fdashboard">
+                <LogIn className="size-4" />
+                Sign in
+              </Link>
+            </Button>
+          )}
+
           <button
             type="button"
             className="inline-flex size-9 items-center justify-center rounded-md border border-border text-foreground xl:hidden"
@@ -132,13 +212,34 @@ export function SiteHeader() {
                 <ChevronDown className="size-4 -rotate-90 text-muted-foreground" />
               </NavLink>
             ))}
-            <Button
-              asChild
-              className="mt-2 bg-forest text-paper hover:bg-forest-deep"
-              onClick={() => setOpen(false)}
-            >
-              <Link to="/observatory">Explore the Data</Link>
-            </Button>
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              <Button
+                asChild
+                className="bg-forest text-paper hover:bg-forest-deep"
+                onClick={() => setOpen(false)}
+              >
+                <Link to="/observatory">Explore the Data</Link>
+              </Button>
+              {isAuthenticated ? (
+                <Button
+                  asChild
+                  variant="outline"
+                  className="border-forest/30 text-forest hover:bg-forest/5 hover:text-forest"
+                  onClick={() => setOpen(false)}
+                >
+                  <Link to="/dashboard">Briefing room</Link>
+                </Button>
+              ) : (
+                <Button
+                  asChild
+                  variant="outline"
+                  className="border-forest/30 text-forest hover:bg-forest/5 hover:text-forest"
+                  onClick={() => setOpen(false)}
+                >
+                  <Link to="/auth?returnTo=%2Fdashboard">Sign in</Link>
+                </Button>
+              )}
+            </div>
           </nav>
         </div>
       )}

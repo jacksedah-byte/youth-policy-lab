@@ -34,10 +34,12 @@ const schema = defineSchema(
 
     // add other tables here
 
-    // tableName: defineTable({
-    //   ...
-    //   // table fields
-    // }).index("by_field", ["field"])
+    watchlist: defineTable({
+      userId: v.id("users"),
+      countryId: v.string(), // lowercase ISO-2, matches src/lib/mapData.ts ids
+    })
+      .index("by_user", ["userId"])
+      .index("by_user_country", ["userId", "countryId"]),
   },
   {
     schemaValidation: false,

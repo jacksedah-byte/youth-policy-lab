@@ -12,6 +12,7 @@ import {
   Users2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { PageShell } from "@/components/SiteChrome";
 import { AfricaMap, WorldMap } from "@/components/map/PolicyMap";
 import { RECORD_BY_ID, WORLD_PINS, COVERAGE } from "@/lib/mapData";
 
@@ -34,7 +35,7 @@ export default function Landing() {
   const featured = FEATURED_IDS.map((id) => RECORD_BY_ID.get(id)).filter(Boolean);
 
   return (
-    <div className="bg-paper text-foreground">
+    <PageShell>
       {/* ============================== HERO ============================== */}
       <section className="relative overflow-hidden border-b border-border/70 bg-card">
         <div className="hairline-grid absolute inset-0 opacity-60" aria-hidden />
@@ -522,7 +523,7 @@ export default function Landing() {
           </motion.div>
         </div>
       </section>
-    </div>
+    </PageShell>
   );
 }
 
