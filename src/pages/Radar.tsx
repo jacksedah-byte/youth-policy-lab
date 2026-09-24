@@ -49,7 +49,7 @@ import {
 /* Small helpers                                                       */
 /* ------------------------------------------------------------------ */
 
-const CHART_COLORS = ["#173C35", "#625C83", "#527A69"];
+const CHART_COLORS = ["#5b21b6", "#16161a", "#8b6fd8"];
 
 const SUBREGIONS = Object.keys(SUBREGION_IDS) as (keyof typeof SUBREGION_IDS)[];
 
@@ -376,7 +376,7 @@ export default function Radar() {
                               transition={{ duration: 0.5, ease: "easeOut" }}
                               className={cn(
                                 "h-full rounded-full",
-                                v >= 60 ? "bg-forest" : v >= 40 ? "bg-sage" : v > 0 ? "bg-violet" : "bg-border",
+                                v >= 60 ? "bg-violet" : v >= 40 ? "bg-sage" : v > 0 ? "bg-violet-soft" : "bg-border",
                               )}
                             />
                           </div>
@@ -488,8 +488,8 @@ export default function Radar() {
                         <motion.li
                           key={s._id}
                           layout
-                          initial={{ opacity: 0, y: -10, backgroundColor: "rgba(23,60,53,0.08)" }}
-                          animate={{ opacity: 1, y: 0, backgroundColor: "rgba(23,60,53,0)" }}
+                          initial={{ opacity: 0, y: -10, backgroundColor: "rgba(91,33,182,0.08)" }}
+                          animate={{ opacity: 1, y: 0, backgroundColor: "rgba(91,33,182,0)" }}
                           transition={{ duration: 0.5 }}
                           className="px-5 py-4"
                         >
@@ -607,21 +607,21 @@ export default function Radar() {
               <div className="h-96">
                 <ResponsiveContainer width="100%" height="100%">
                   <RadarChart data={chartData} outerRadius="72%">
-                    <PolarGrid stroke="#E0DED6" />
+                    <PolarGrid stroke="#ddd9e8" />
                     <PolarAngleAxis
                       dataKey="dim"
-                      tick={{ fontSize: 11, fill: "#66655f", fontFamily: "JetBrains Mono" }}
+                      tick={{ fontSize: 11, fill: "#6b6878", fontFamily: "JetBrains Mono" }}
                     />
                     <PolarRadiusAxis
                       domain={[0, 100]}
-                      tick={{ fontSize: 9, fill: "#a3a19a", fontFamily: "JetBrains Mono" }}
+                      tick={{ fontSize: 9, fill: "#a5a1b3", fontFamily: "JetBrains Mono" }}
                       tickCount={5}
                       axisLine={false}
                     />
                     <Tooltip
                       contentStyle={{
-                        background: "#FCFBF8",
-                        border: "1px solid #E0DED6",
+                        background: "#fbfafd",
+                        border: "1px solid #ddd9e8",
                         borderRadius: 8,
                         fontSize: 12,
                       }}
@@ -629,9 +629,9 @@ export default function Radar() {
                     <RechartsRadar
                       name="Africa median"
                       dataKey="median"
-                      stroke="#a3a19a"
+                      stroke="#a5a1b3"
                       strokeDasharray="4 4"
-                      fill="#a3a19a"
+                      fill="#a5a1b3"
                       fillOpacity={0.06}
                     />
                     {chartIds.map((id, i) => (

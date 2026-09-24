@@ -1,6 +1,7 @@
 import { Email } from "@convex-dev/auth/providers/Email";
 import axios from "axios";
 import { RandomReader, generateRandomString } from "@oslojs/crypto/random";
+import { isEmailAllowed } from "./allowlist";
 
 export const emailOtp = Email({
   id: "email-otp",
@@ -16,6 +17,13 @@ export const emailOtp = Email({
     return generateRandomString(random, alphabet, 6);
   },
   async sendVerificationRequest({ identifier: email, token }) {
+    // Hardcoded allowlist — the login platform is private. Reject before any
+    // email is sent so non-allowed addresses can never receive a code.
+    if (!isEmailAllowed(email)) {
+      throw new Error(
+        "Access restricted: this sign-in is limited to authorised Lab accounts.",
+      );
+    }
     try {
       await axios.post(
         "https://auth.freebuff.app/send_otp",

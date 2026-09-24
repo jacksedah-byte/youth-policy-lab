@@ -50,6 +50,32 @@ const schema = defineSchema(
 
     // Policy Radar — simulated live-monitor signal stream. Rows are shared
     // (not per-user); the page subscribes to the most recent window.
+    // CMS — every editable string on the public site, keyed "section.key".
+    // The client ships DEFAULTS for each key; rows here override them, so a
+    // fresh site renders the in-code copy until it is edited in the studio.
+    cmsContent: defineTable({
+      key: v.string(), // e.g. "hero.eyebrow", "landing.sections.observatory.title"
+      value: v.string(),
+      updatedAt: v.number(),
+    }).index("by_key", ["key"]),
+
+    // Design tokens: accent colour + dark/light mode override ("inherit"|"dark"|"light")
+    cmsTheme: defineTable({
+      accent: v.optional(v.string()), // hex, e.g. "#6D28D9"
+      mode: v.optional(v.string()), // "inherit" | "dark" | "light"
+      updatedAt: v.number(),
+    }),
+
+    // Ordered long-form entries (research papers, participation rungs)
+    cmsEntries: defineTable({
+      collection: v.string(), // "papers" | "rungs"
+      title: v.string(),
+      meta: v.optional(v.string()),
+      body: v.optional(v.string()),
+      href: v.optional(v.string()),
+      order: v.number(),
+    }).index("by_collection", ["collection"]),
+
     signals: defineTable({
       countryId: v.string(), // lowercase ISO-2, matches src/lib/mapData.ts
       kind: v.string(), // SignalKind — see src/lib/radar.ts

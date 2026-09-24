@@ -7,6 +7,9 @@ import { ConvexReactClient } from "convex/react";
 import React, { StrictMode, useEffect, lazy, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Route, Routes, useLocation } from "react-router";
+import { useThemeApplier } from "@/lib/cms";
+import { motion } from "framer-motion";
+import { EASE } from "@/lib/motion";
 import "./index.css";
 
 // Lazy load route components for better code splitting
@@ -18,6 +21,7 @@ const Observatory = lazy(() => import("./pages/Observatory.tsx"));
 const CountryProfile = lazy(() => import("./pages/CountryProfile.tsx"));
 const PolicyTracker = lazy(() => import("./pages/PolicyTracker.tsx"));
 const Radar = lazy(() => import("./pages/Radar.tsx"));
+const Cms = lazy(() => import("./pages/Cms.tsx"));
 const YouthParticipation = lazy(() => import("./pages/YouthParticipation.tsx"));
 const RegionalComparisons = lazy(() => import("./pages/RegionalComparisons.tsx"));
 const Research = lazy(() => import("./pages/Research.tsx"));
@@ -29,13 +33,31 @@ const Timeline = lazy(() => import("./pages/Timeline.tsx"));
 const Methodology = lazy(() => import("./pages/Methodology.tsx"));
 const Glossary = lazy(() => import("./pages/Glossary.tsx"));
 
-// Simple loading fallback for route transitions
+// Simple loading fallback for route transitions — on-brand, motion-backed.
 function RouteLoading() {
   return (
-    <div className="min-h-screen flex items-center justify-center">
-      <div className="animate-pulse text-muted-foreground">Loading...</div>
+    <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-paper">
+      <div className="flex gap-1.5">
+        {[0, 1, 2].map((i) => (
+          <motion.span
+            key={i}
+            className="size-1.5 rounded-full bg-violet"
+            animate={{ opacity: [0.25, 1, 0.25], y: [0, -4, 0] }}
+            transition={{ duration: 0.9, repeat: Infinity, delay: i * 0.15, ease: EASE }}
+          />
+        ))}
+      </div>
+      <p className="num text-[10px] tracking-[0.2em] text-muted-foreground uppercase">
+        Loading the Lab
+      </p>
     </div>
   );
+}
+
+/** Applies CMS theme overrides (accent colour, dark mode) app-wide. */
+function ThemeBridge() {
+  useThemeApplier();
+  return null;
 }
 
 /** Silent error boundary — if VlyToolbar crashes it renders nothing instead of
@@ -130,6 +152,7 @@ createRoot(document.getElementById("root")!).render(
       </ToolbarErrorBoundary>
       <ConvexAuthProvider client={convex}>
         <BrowserRouter>
+          <ThemeBridge />
           <RouteSyncer />
           <Suspense fallback={<RouteLoading />}>
             <Routes>
@@ -137,6 +160,17 @@ createRoot(document.getElementById("root")!).render(
               <Route
                 path="/auth"
                 element={<AuthPage redirectAfterAuth="/dashboard" />}
+              />
+              <Route
+                path="/cms"
+                element={
+                  <RequireAuth
+                    title="The content studio is private"
+                    description="Sign in with an authorised Lab account to edit the site."
+                  >
+                    <Cms />
+                  </RequireAuth>
+                }
               />
               <Route
                 path="/dashboard"

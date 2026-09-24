@@ -83,13 +83,13 @@ const AFRICA_VIEWBOX = "400 344 242 274";
 export type MapStatusFilter = "all" | "covered" | "partial";
 
 const STATUS_FILL: Record<PolicyStatus, string> = {
-  Implemented: "#173C35",
-  Adopted: "#527A69",
-  "Under consultation": "#625C83",
-  Proposed: "#847aa9",
-  Draft: "#625C83",
-  "Under review": "#a99f8a",
-  Expired: "#c9c4b6",
+  Implemented: "#16161a",
+  Adopted: "#6d5bae",
+  "Under consultation": "#5b21b6",
+  Proposed: "#8b6fd8",
+  Draft: "#5b21b6",
+  "Under review": "#b7a6e3",
+  Expired: "#d2cee0",
 };
 
 export interface PolicyMapProps {
@@ -110,21 +110,21 @@ function availabilityOf(id: string): "covered" | "partial" | "unavailable" {
 }
 
 function fillFor(id: string, filter: MapStatusFilter, hovered: boolean, selected: boolean): string {
-  if (selected) return "#0F2A25";
-  if (hovered) return "#2b5a4f";
+  if (selected) return "#8b6fd8";
+  if (hovered) return "#3a2d63";
   const avail = availabilityOf(id);
-  if (filter === "covered" && avail !== "covered") return "#E7E7E2";
+  if (filter === "covered" && avail !== "covered") return "#E4E1EE";
   if (avail === "covered") {
     const st = RECORD_BY_ID.get(id)?.policyStatus;
-    return st ? STATUS_FILL[st] : "#527A69";
+    return st ? STATUS_FILL[st] : "#6d5bae";
   }
-  if (avail === "partial") return "#625C83";
-  return "#E7E7E2";
+  if (avail === "partial") return "#5b21b6";
+  return "#E4E1EE";
 }
 
 function strokeFor(id: string, hovered: boolean, selected: boolean): string {
-  if (selected || hovered) return "#0F2A25";
-  return "#FCFBF8";
+  if (selected || hovered) return "#f6f5f9";
+  return "#fbfafd";
 }
 
 /* ------------------------------------------------------------------ */
@@ -179,10 +179,10 @@ export function AfricaMap({
           width="254"
           height="286"
           rx="10"
-          fill="#0F2A25"
+          fill="#0b0b0e"
         />
         {/* Graticule — meridians & parallels inside the ocean plate */}
-        <g stroke="#F7F6F2" strokeOpacity="0.06" strokeWidth="0.5" fill="none">
+        <g stroke="#f6f5f9" strokeOpacity="0.06" strokeWidth="0.5" fill="none">
           {[420, 440, 460, 480, 500, 520, 540, 560, 580, 600, 620].map((x) => (
             <line key={`v${x}`} x1={x} y1={338} x2={x} y2={624} />
           ))}
@@ -194,7 +194,7 @@ export function AfricaMap({
           <line x1="394" y1="364" x2="648" y2="364" strokeOpacity="0.1" strokeDasharray="3 2" />
           <line x1="394" y1="512" x2="648" y2="512" strokeOpacity="0.1" strokeDasharray="3 2" />
         </g>
-        <text x="403" y="348" fontSize="5.5" fill="#F7F6F2" opacity="0.35" fontFamily="JetBrains Mono, monospace">
+        <text x="403" y="348" fontSize="5.5" fill="#f6f5f9" opacity="0.35" fontFamily="JetBrains Mono, monospace">
           EQUATOR
         </text>
 
@@ -207,10 +207,10 @@ export function AfricaMap({
                 d={loc.path}
                 fill={
                   isDimmed
-                    ? "#16352e"
+                    ? "#1d1b24"
                     : fillFor(loc.id, "all", hoveredId === loc.id, (clickedId ?? selectedId) === loc.id)
                 }
-                stroke={isDimmed ? "#1c4038" : strokeFor(loc.id, hoveredId === loc.id, (clickedId ?? selectedId) === loc.id)}
+                stroke={isDimmed ? "#2a2734" : strokeFor(loc.id, hoveredId === loc.id, (clickedId ?? selectedId) === loc.id)}
                 strokeWidth={hoveredId === loc.id ? 0.9 : 0.45}
                 className={cn(
                   "transition-[fill,stroke,stroke-width] duration-150",
@@ -230,7 +230,7 @@ export function AfricaMap({
 
       {/* Readout card */}
       {interactive && (
-        <div className="pointer-events-none absolute right-3 bottom-3 w-44 rounded-md border border-white/15 bg-[#0F2A25]/85 p-3 text-paper backdrop-blur-sm">
+        <div className="pointer-events-none absolute right-3 bottom-3 w-44 rounded-md border border-white/15 bg-[#0b0b0e]/85 p-3 text-paper backdrop-blur-sm">
           {activeRecord ? (
             <>
               <p className="eyebrow text-sand/90">
@@ -312,9 +312,9 @@ export function WorldMap({
           width="1010"
           height="666"
           rx="8"
-          fill="#F1EFE8"
+          fill="#f1eff6"
         />
-        <g stroke="#111315" strokeOpacity="0.045" strokeWidth="0.5">
+        <g stroke="#131316" strokeOpacity="0.045" strokeWidth="0.5">
           {Array.from({ length: 19 }, (_, i) => (
             <line key={`wv${i}`} x1={(i + 1) * 50} y1={0} x2={(i + 1) * 50} y2={666} />
           ))}
@@ -331,17 +331,17 @@ export function WorldMap({
             const hovered = hoveredId === loc.id;
             const selected = (clickedId ?? selectedId) === loc.id;
             let fill: string;
-            if (selected) fill = "#173C35";
-            else if (hovered && isActiveRegion) fill = "#4a4568";
-            else if (!isRecord || !isActiveRegion) fill = "#E2E0D7";
-            else if (rec!.availability === "covered") fill = "#527A69";
-            else fill = "#625C83";
+            if (selected) fill = "#5b21b6";
+            else if (hovered && isActiveRegion) fill = "#3a2d63";
+            else if (!isRecord || !isActiveRegion) fill = "#e0ddea";
+            else if (rec!.availability === "covered") fill = "#6d5bae";
+            else fill = "#5b21b6";
             return (
               <path
                 key={loc.id}
                 d={loc.path}
                 fill={fill}
-                stroke={hovered || selected ? "#111315" : "#F7F6F2"}
+                stroke={hovered || selected ? "#0b0b0e" : "#f6f5f9"}
                 strokeWidth={hovered ? 1 : 0.4}
                 opacity={isActiveRegion ? 1 : 0.45}
                 className={cn(
@@ -371,17 +371,17 @@ export function WorldMap({
               opacity={visible ? 1 : 0.25}
               className="pointer-events-none transition-opacity"
             >
-              <circle r="3.4" fill="#625C83" stroke="#F7F6F2" strokeWidth="1.1" />
+              <circle r="3.4" fill="#5b21b6" stroke="#f6f5f9" strokeWidth="1.1" />
               <text
                 x="0"
                 y="-6"
                 textAnchor="middle"
                 fontSize="8.5"
                 fontWeight="600"
-                fill="#173C35"
+                fill="#16161a"
                 fontFamily="Inter, sans-serif"
                 letterSpacing="0.4"
-                stroke="#F1EFE8"
+                stroke="#f1eff6"
                 strokeWidth="2.4"
                 paintOrder="stroke"
               >
@@ -403,7 +403,7 @@ export function WorldMap({
             Partial record
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="inline-block size-2.5 rounded-[2px] bg-[#E2E0D7]" />
+            <span className="inline-block size-2.5 rounded-[2px] bg-[#e0ddea]" />
             No record yet
           </span>
           <span className="ml-auto hidden sm:inline num text-[10px] tracking-wide uppercase">

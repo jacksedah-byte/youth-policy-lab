@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
+import { motion } from "framer-motion";
 import { useMutation, useQuery } from "convex/react";
 import {
   ArrowRight,
@@ -9,6 +10,7 @@ import {
   Compass,
   FileCheck2,
   Globe2,
+  PenSquare,
   Plus,
   ScrollText,
   X,
@@ -18,14 +20,16 @@ import { Button } from "@/components/ui/button";
 import { AfricaMap } from "@/components/map/PolicyMap";
 import { Wordmark } from "@/components/SiteChrome";
 import { useAuth } from "@/hooks/use-auth";
+import { useIsAdmin } from "@/lib/cms";
 import { COVERAGE, RECORD_BY_ID, type CountryRecord } from "@/lib/mapData";
+import { fadeUp } from "@/lib/motion";
 
 const FEATURED_IDS = ["ke", "ng", "za", "gh", "ug", "rw", "de", "br", "in"];
 const STATUS_CHIP: Record<string, string> = {
   Implemented: "bg-forest/10 text-forest ring-forest/20",
   Adopted: "bg-sage/10 text-forest ring-sage/25",
   "Under consultation": "bg-violet/10 text-violet ring-violet/25",
-  "Under review": "bg-sand/25 text-[#6b5b34] ring-sand/50",
+  "Under review": "bg-violet-soft/15 text-[#4c3a80] ring-violet-soft/40",
 };
 
 const READINGS = [
@@ -54,6 +58,7 @@ const READINGS = [
 
 export default function Dashboard() {
   const { user, signOut } = useAuth();
+  const isAdmin = useIsAdmin();
   const isAuthenticated = Boolean(user);
 
   // Server-persisted watchlist (Convex). Rows: { _id, userId, countryId }.
@@ -104,16 +109,28 @@ export default function Dashboard() {
   return (
     <div className="min-h-screen bg-paper text-foreground">
       {/* Slim workspace header */}
-      <header className="border-b border-border/80 bg-card">
+      <header className="border-b border-border/80 bg-charcoal text-paper">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-          <Wordmark />
+          <Wordmark light />
           <div className="flex items-center gap-3">
-            <Button asChild variant="ghost" className="text-muted-foreground hover:text-foreground">
+            <Button asChild variant="ghost" className="text-paper/70 hover:bg-white/5 hover:text-paper">
               <Link to="/observatory">Public observatory</Link>
             </Button>
+            {isAdmin && (
+              <Button
+                asChild
+                size="sm"
+                className="bg-violet text-paper hover:bg-violet-soft"
+              >
+                <Link to="/cms">
+                  <PenSquare className="size-4" />
+                  Content studio
+                </Link>
+              </Button>
+            )}
             <Button
               variant="outline"
-              className="border-border text-foreground hover:bg-muted"
+              className="border-white/20 text-paper hover:bg-white/10 hover:text-paper"
               onClick={() => {
                 void signOut();
               }}
@@ -331,23 +348,32 @@ export default function Dashboard() {
         </section>
 
         {/* Quick links */}
-        <section className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <section className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {[
             { to: "/observatory", label: "Observatory", desc: "Maps & country records", icon: Compass },
             { to: "/policy-tracker", label: "Policy Tracker", desc: "The full ledger", icon: ScrollText },
             { to: "/radar", label: "Policy Radar", desc: "Live signal monitor", icon: BellRing },
             { to: "/regional-comparisons", label: "Comparisons", desc: "Six regions, four questions", icon: Globe2 },
             { to: "/projects", label: "Projects", desc: "The Lab's instruments", icon: FileCheck2 },
-          ].map((q) => (
-            <Link
+            ...(isAdmin
+              ? [{ to: "/cms", label: "Content studio", desc: "Edit & design the whole site", icon: PenSquare }]
+              : []),
+          ].map((q, i) => (
+            <motion.div
               key={q.to}
-              to={q.to}
-              className="thin-frame group rounded-xl bg-card p-5 transition-all hover:-translate-y-0.5 hover:shadow-[0_12px_30px_-20px_rgba(17,19,21,0.5)]"
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, delay: i * 0.05, ease: "easeOut" }}
             >
-              <q.icon className="size-5 text-forest" />
-              <p className="mt-3 text-sm font-semibold tracking-tight">{q.label}</p>
-              <p className="mt-0.5 text-xs text-muted-foreground">{q.desc}</p>
-            </Link>
+              <Link
+                to={q.to}
+                className="thin-frame group block rounded-xl bg-card p-5 transition-all hover:-translate-y-0.5 hover:shadow-[0_12px_30px_-20px_rgba(11,11,14,0.55)]"
+              >
+                <q.icon className="size-5 text-violet transition-transform duration-300 group-hover:scale-110" />
+                <p className="mt-3 text-sm font-semibold tracking-tight">{q.label}</p>
+                <p className="mt-0.5 text-xs text-muted-foreground">{q.desc}</p>
+              </Link>
+            </motion.div>
           ))}
         </section>
 
