@@ -47,6 +47,26 @@ const schema = defineSchema(
       body: v.string(),
       createdAt: v.number(),
     }).index("by_user", ["userId"]),
+
+    // Policy Radar — simulated live-monitor signal stream. Rows are shared
+    // (not per-user); the page subscribes to the most recent window.
+    signals: defineTable({
+      countryId: v.string(), // lowercase ISO-2, matches src/lib/mapData.ts
+      kind: v.string(), // SignalKind — see src/lib/radar.ts
+      title: v.string(),
+      body: v.string(),
+      source: v.string(),
+      severity: v.number(), // 1–3, mirrors SIGNAL_KINDS weight
+      delta: v.array(
+        v.object({
+          dimension: v.string(), // SignalDimension
+          step: v.number(), // -3..+3 movement applied to the baseline
+        }),
+      ),
+      at: v.number(), // creation ms
+    })
+      .index("by_at", ["at"])
+      .index("by_country", ["countryId", "at"]),
   },
   {
     schemaValidation: false,
