@@ -17,6 +17,7 @@ const NotFound = lazy(() => import("./pages/NotFound.tsx"));
 const Observatory = lazy(() => import("./pages/Observatory.tsx"));
 const CountryProfile = lazy(() => import("./pages/CountryProfile.tsx"));
 const PolicyTracker = lazy(() => import("./pages/PolicyTracker.tsx"));
+const Radar = lazy(() => import("./pages/Radar.tsx"));
 const YouthParticipation = lazy(() => import("./pages/YouthParticipation.tsx"));
 const RegionalComparisons = lazy(() => import("./pages/RegionalComparisons.tsx"));
 const Research = lazy(() => import("./pages/Research.tsx"));
@@ -148,6 +149,7 @@ createRoot(document.getElementById("root")!).render(
               <Route path="/observatory" element={<Observatory />} />
               <Route path="/observatory/country/:countryId" element={<CountryProfile />} />
               <Route path="/policy-tracker" element={<PolicyTracker />} />
+              <Route path="/radar" element={<Radar />} />
               <Route path="/youth-participation" element={<YouthParticipation />} />
               <Route path="/regional-comparisons" element={<RegionalComparisons />} />
               <Route path="/research" element={<Research />} />

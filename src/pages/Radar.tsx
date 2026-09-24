@@ -6,7 +6,7 @@ import {
   PolarAngleAxis,
   PolarGrid,
   PolarRadiusAxis,
-  Radar,
+  Radar as RechartsRadar,
   RadarChart,
   ResponsiveContainer,
   Tooltip,
@@ -626,7 +626,7 @@ export default function Radar() {
                         fontSize: 12,
                       }}
                     />
-                    <Radar
+                    <RechartsRadar
                       name="Africa median"
                       dataKey="median"
                       stroke="#a3a19a"
@@ -635,7 +635,7 @@ export default function Radar() {
                       fillOpacity={0.06}
                     />
                     {chartIds.map((id, i) => (
-                      <Radar
+                      <RechartsRadar
                         key={id}
                         name={RECORD_BY_ID.get(id)?.name ?? id.toUpperCase()}
                         dataKey={id}

@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { PageShell } from "@/components/SiteChrome";
 import { AfricaMap, WorldMap } from "@/components/map/PolicyMap";
 import { RECORD_BY_ID, WORLD_PINS, COVERAGE } from "@/lib/mapData";
+import { RADAR_DIMENSIONS, TRACKED_RADAR } from "@/lib/radar";
 
 const fadeUp = {
   initial: { opacity: 0, y: 18 },
@@ -432,13 +433,9 @@ export default function Landing() {
             <h2 className="mt-3 max-w-2xl font-serif-display text-3xl leading-tight tracking-tight sm:text-4xl">
               Working papers, briefs and a public method.
             </h2>
-          </div>
-          <Link
-            to="/research"
-            className="group inline-flex items-center gap-1.5 text-sm font-semibold text-forest"
-          >
-            All research
-            <ArrowUpRight className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+          </div>                <Link to="/research" className="group inline-flex items-center gap-1.5 text-sm font-semibold text-forest">
+              All research
+              <ArrowUpRight className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
           </Link>
         </motion.div>
 
@@ -483,6 +480,115 @@ export default function Landing() {
               </Link>
             </motion.div>
           ))}
+        </div>
+      </section>
+
+      {/* =========================== POLICY RADAR =========================== */}
+      <section className="relative overflow-hidden border-y border-border/70 bg-forest-deep text-paper">
+        <div className="hairline-grid absolute inset-0 opacity-[0.05]" aria-hidden />
+        <div className="relative mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+          <motion.div {...fadeUp} className="grid items-end gap-6 lg:grid-cols-[1fr_auto]">
+            <div>
+              <p className="eyebrow flex items-center gap-2 text-sand">
+                <span className="relative flex size-1.5">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-sand opacity-70" />
+                  <span className="relative inline-flex size-1.5 rounded-full bg-sand" />
+                </span>
+                06 · Policy Radar — live
+              </p>
+              <h2 className="mt-3 max-w-2xl font-serif-display text-3xl leading-tight tracking-tight sm:text-4xl">
+                A rolling monitor over every record, updating while you read.
+              </h2>
+              <p className="mt-4 max-w-xl text-base leading-relaxed text-paper/70">
+                Five participation dimensions, per-country baselines, and a signal
+                stream of framework, consultation and representation movements.
+              </p>
+            </div>
+            <Button
+              asChild
+              size="lg"
+              className="bg-sand text-forest-deep hover:bg-sand/90"
+            >
+              <Link to="/radar">
+                Open the Radar
+                <ArrowRight className="ml-1 size-4" />
+              </Link>
+            </Button>
+          </motion.div>
+
+          <div className="mt-10 grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
+            {/* Radar sweep visual */}
+            <motion.div
+              {...fadeUp}
+              className="thin-frame relative aspect-square max-h-[340px] w-full max-w-[340px] overflow-hidden rounded-full border border-white/15 bg-[#0F2A25]"
+            >
+              <svg viewBox="0 0 200 200" className="absolute inset-0 h-full w-full" aria-hidden>
+                {[30, 55, 80].map((r) => (
+                  <circle key={r} cx="100" cy="100" r={r} fill="none" stroke="#F7F6F2" strokeOpacity="0.08" strokeWidth="0.6" />
+                ))}
+                <line x1="100" y1="20" x2="100" y2="180" stroke="#F7F6F2" strokeOpacity="0.08" strokeWidth="0.6" />
+                <line x1="20" y1="100" x2="180" y2="100" stroke="#F7F6F2" strokeOpacity="0.08" strokeWidth="0.6" />
+                <motion.line
+                  x1="100"
+                  y1="100"
+                  x2="100"
+                  y2="18"
+                  stroke="#D9C9A7"
+                  strokeWidth="1.4"
+                  strokeLinecap="round"
+                  animate={{ rotate: 360 }}
+                  transition={{ duration: 4, repeat: Infinity, ease: "linear" }}
+                  style={{ transformOrigin: "100px 100px" }}
+                />
+                {TRACKED_RADAR.slice(0, 9).map((c, i) => {
+                  const angle = (i / 9) * Math.PI * 2 - Math.PI / 2;
+                  const dist = 30 + ((c.composite % 40) + 10);
+                  const x = 100 + Math.cos(angle) * dist;
+                  const y = 100 + Math.sin(angle) * dist;
+                  return (
+                    <motion.circle
+                      key={c.record.id}
+                      cx={x}
+                      cy={y}
+                      r={c.tier === "high" ? 3 : 2}
+                      fill={c.tier === "high" ? "#D9C9A7" : "#847aa9"}
+                      animate={{ opacity: [0.35, 1, 0.35] }}
+                      transition={{
+                        duration: 2.4,
+                        repeat: Infinity,
+                        delay: i * 0.26,
+                        ease: "easeInOut",
+                      }}
+                    />
+                  );
+                })}
+              </svg>
+              <div className="absolute bottom-3 left-4">
+                <p className="num text-[10px] tracking-[0.16em] text-paper/50 uppercase">
+                  {TRACKED_RADAR.length} records under watch · 5 dimensions
+                </p>
+              </div>
+            </motion.div>
+
+            {/* Dimension list */}
+            <motion.div {...fadeUp} className="grid content-center gap-2.5">
+              {RADAR_DIMENSIONS.map((d, i) => (
+                <div
+                  key={d.key}
+                  className="flex items-start gap-3 rounded-lg border border-white/10 bg-white/[0.04] px-4 py-3 backdrop-blur-sm"
+                >
+                  <span className="num mt-0.5 text-[10px] text-sand/70">{String(i + 1).padStart(2, "0")}</span>
+                  <div>
+                    <p className="text-sm font-semibold tracking-tight">{d.label}</p>
+                    <p className="mt-0.5 text-xs leading-relaxed text-paper/60">{d.description}</p>
+                  </div>
+                </div>
+              ))}
+              <p className="num mt-1 text-[10px] tracking-[0.14em] text-paper/40 uppercase">
+                Simulated monitor over real records — stream advances every 12s
+              </p>
+            </motion.div>
+          </div>
         </div>
       </section>
 

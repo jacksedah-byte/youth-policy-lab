@@ -335,6 +335,7 @@ export default function Dashboard() {
           {[
             { to: "/observatory", label: "Observatory", desc: "Maps & country records", icon: Compass },
             { to: "/policy-tracker", label: "Policy Tracker", desc: "The full ledger", icon: ScrollText },
+            { to: "/radar", label: "Policy Radar", desc: "Live signal monitor", icon: BellRing },
             { to: "/regional-comparisons", label: "Comparisons", desc: "Six regions, four questions", icon: Globe2 },
             { to: "/projects", label: "Projects", desc: "The Lab's instruments", icon: FileCheck2 },
           ].map((q) => (

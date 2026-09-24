@@ -17,6 +17,7 @@ const NAV_ITEMS = [
   { to: "/", label: "Home", end: true },
   { to: "/observatory", label: "Observatory" },
   { to: "/policy-tracker", label: "Policy Tracker" },
+  { to: "/radar", label: "Radar" },
   { to: "/youth-participation", label: "Youth Participation" },
   { to: "/regional-comparisons", label: "Regional Comparisons" },
   { to: "/research", label: "Research" },
@@ -90,7 +91,7 @@ export function SiteHeader() {
     <header className="sticky top-0 z-40 border-b border-border/80 bg-paper/90 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <Wordmark />        <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
-          {NAV_ITEMS.slice(1, 6).map((item) => (
+          {NAV_ITEMS.slice(1, 7).map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
@@ -321,6 +322,7 @@ export function SiteFooter() {
               links: [
                 ["Observatory", "/observatory"],
                 ["Policy Tracker", "/policy-tracker"],
+                ["Policy Radar", "/radar"],
                 ["Regional Comparisons", "/regional-comparisons"],
                 ["Indicators", "/indicators"],
               ],
