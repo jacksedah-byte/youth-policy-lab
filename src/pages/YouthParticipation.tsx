@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { ArrowRight } from "lucide-react";
 import { PageShell, PageIntro } from "@/components/SiteChrome";
 import { COUNTRIES, type CountryRecord } from "@/lib/mapData";
+import { RESERVED_SEATS_REGISTER } from "@/lib/enriched";
 
 type MechanismType =
   | "National youth council"
@@ -190,6 +191,61 @@ export default function YouthParticipation() {
               date. This page intentionally publishes no composite participation index.
             </p>
           </div>
+        </div>
+
+        {/* Reserved seats register */}
+        <div className="mt-12">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="eyebrow text-violet">Reserved Seats Watch</p>
+              <h2 className="mt-2 max-w-2xl font-serif-display text-3xl leading-tight tracking-tight">
+                Every documented youth-seat design, side by side.
+              </h2>
+            </div>
+            <Link
+              to="/research"
+              className="group inline-flex items-center gap-1.5 text-sm font-semibold text-forest"
+            >
+              Read the working paper
+              <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+            </Link>
+          </div>
+          <div className="mt-8 overflow-hidden rounded-xl border border-border bg-card">
+            <div className="hidden grid-cols-[1fr_1.6fr_1.4fr_0.6fr_1fr] gap-4 border-b border-border bg-muted/60 px-5 py-3 text-[11px] font-semibold tracking-[0.12em] text-muted-foreground uppercase md:grid">
+              <span>Country</span>
+              <span>Design</span>
+              <span>Legal basis</span>
+              <span>Since</span>
+              <span>Sub-national</span>
+            </div>
+            <div className="divide-y divide-border/60">
+              {RESERVED_SEATS_REGISTER.map((r) => (
+                <div
+                  key={r.countryId}
+                  className="grid gap-1.5 px-5 py-4 md:grid-cols-[1fr_1.6fr_1.4fr_0.6fr_1fr] md:items-center md:gap-4"
+                >
+                  <Link
+                    to={`/observatory/country/${r.countryId}`}
+                    className="flex items-center gap-2.5 text-sm font-semibold tracking-tight hover:text-forest"
+                  >
+                    <span className="grid size-6 shrink-0 place-items-center rounded-[3px] bg-forest/8 text-[10px] font-bold text-forest uppercase">
+                      {r.countryId}
+                    </span>
+                    {r.country}
+                  </Link>
+                  <span className="text-sm text-foreground">{r.design}</span>
+                  <span className="text-sm text-muted-foreground">{r.legalBasis}</span>
+                  <span className="num text-sm text-forest">{r.since}</span>
+                  <span className="text-sm text-muted-foreground">{r.subNational}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+            The register records design facts, not effectiveness judgements. A
+            reserved seat is the strongest transfer of decision power in the record
+            set — and, as the working paper documents, the easiest to hollow out.
+          </p>
         </div>
       </section>
     </PageShell>

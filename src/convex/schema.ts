@@ -40,6 +40,13 @@ const schema = defineSchema(
     })
       .index("by_user", ["userId"])
       .index("by_user_country", ["userId", "countryId"]),
+
+    notes: defineTable({
+      userId: v.id("users"),
+      countryId: v.string(),
+      body: v.string(),
+      createdAt: v.number(),
+    }).index("by_user", ["userId"]),
   },
   {
     schemaValidation: false,

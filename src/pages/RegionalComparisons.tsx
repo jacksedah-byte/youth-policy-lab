@@ -3,7 +3,22 @@ import { Link, useSearchParams } from "react-router";
 import { PageShell, PageIntro } from "@/components/SiteChrome";
 import { WorldMap } from "@/components/map/PolicyMap";
 import { REGION_LIST, RECORD_BY_ID, type Region } from "@/lib/mapData";
+import { INDICATORS } from "@/lib/enriched";
 import { cn } from "@/lib/utils";
+
+/** Youth-share rows for the quantitative comparison table. */
+const YOUTH_SHARE_ROWS = [
+  ...(() => {
+    const ind = INDICATORS.find((i) => i.key === "youth-share");
+    if (!ind) return [];
+    return ind.series.map((s) => ({
+      countryId: s.countryId,
+      value: s.value,
+      name: RECORD_BY_ID.get(s.countryId)?.name ?? s.countryId.toUpperCase(),
+      african: RECORD_BY_ID.get(s.countryId)?.region === "Africa",
+    }));
+  })(),
+].sort((a, b) => b.value - a.value);
 
 type Question = {
   key: string;
@@ -247,6 +262,56 @@ export default function RegionalComparisons() {
                 ))}
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Quantitative comparison */}
+      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+        <p className="eyebrow text-violet">Demographic context</p>
+        <h2 className="mt-2 max-w-2xl font-serif-display text-3xl leading-tight tracking-tight">
+          Youth share of population, documented countries.
+        </h2>
+        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+          The demographic backdrop to every institutional question above. Values are
+          UN-modelled estimates carried with provenance on the{" "}
+          <Link to="/indicators" className="font-medium text-forest underline underline-offset-2">
+            indicators page
+          </Link>
+          ; they contextualise the records, they do not score them.
+        </p>
+        <div className="mt-8 overflow-hidden rounded-xl border border-border bg-card">
+          <div className="divide-y divide-border/60">
+            {YOUTH_SHARE_ROWS.map((row) => (
+              <Link
+                key={row.countryId}
+                to={`/observatory/country/${row.countryId}`}
+                className="group grid gap-2 px-5 py-3.5 transition-colors hover:bg-muted/40 sm:grid-cols-[1fr_9rem_1fr] sm:items-center sm:gap-4"
+              >
+                <span className="flex items-center gap-2.5 text-sm font-medium tracking-tight group-hover:text-forest">
+                  <span className="grid size-6 place-items-center rounded-[3px] bg-forest/8 text-[10px] font-bold text-forest uppercase">
+                    {row.countryId}
+                  </span>
+                  {row.name}
+                  <span
+                    className={`num text-[9px] tracking-[0.12em] uppercase ${
+                      row.african ? "text-forest/70" : "text-violet-soft"
+                    }`}
+                  >
+                    {row.african ? "Primary" : "Comparison"}
+                  </span>
+                </span>
+                <span className="num text-sm text-foreground">{row.value}%</span>
+                <span className="hidden h-1.5 overflow-hidden rounded-full bg-muted sm:block">
+                  <span
+                    className={`block h-full rounded-full ${
+                      row.african ? "bg-forest" : "bg-violet-soft"
+                    }`}
+                    style={{ width: `${(row.value / 34) * 100}%` }}
+                  />
+                </span>
+              </Link>
+            ))}
           </div>
         </div>
       </section>

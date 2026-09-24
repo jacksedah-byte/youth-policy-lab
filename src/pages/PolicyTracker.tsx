@@ -155,7 +155,7 @@ export default function PolicyTracker() {
             {rows.map((c) => (
               <Link
                 key={c.id}
-                to={`/observatory?country=${c.id}`}
+                to={`/observatory/country/${c.id}`}
                 className="group grid gap-1.5 px-5 py-4 transition-colors hover:bg-muted/40 md:grid-cols-[1.2fr_1.8fr_1.2fr_1fr_0.7fr] md:items-center md:gap-4"
               >
                 <span className="flex items-center gap-2.5">

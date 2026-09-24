@@ -245,12 +245,12 @@ export default function Observatory() {
                     <button
                       type="button"
                       onClick={() => selectCountry(c.id)}
-                      className={`flex w-full items-center justify-between px-5 py-3 text-left transition-colors hover:bg-muted/60 ${
+                      className={`group flex w-full items-center justify-between px-5 py-3 text-left transition-colors hover:bg-muted/60 ${
                         selectedId === c.id ? "bg-forest/6" : ""
                       }`}
                     >
                       <span>
-                        <span className="block text-sm font-medium tracking-tight">
+                        <span className="block text-sm font-medium tracking-tight group-hover:text-forest">
                           {c.name}
                         </span>
                         <span className="num block text-[10px] tracking-wide text-muted-foreground uppercase">
@@ -450,6 +450,17 @@ function CountryDetail({
           </Row>
         </dl>
       )}
+      <div className="border-t border-border/70 p-4">
+        <Button
+          asChild
+          className="w-full bg-forest text-paper hover:bg-forest-deep"
+        >
+          <Link to={`/observatory/country/${rec.id}`}>
+            Open full country profile
+            <ExternalLink className="ml-1.5 size-3.5" />
+          </Link>
+        </Button>
+      </div>
     </div>
   );
 }

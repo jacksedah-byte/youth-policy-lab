@@ -24,6 +24,14 @@ const NAV_ITEMS = [
   { to: "/about", label: "About" },
 ];
 
+const RESOURCES_ITEMS = [
+  { to: "/indicators", label: "Indicators", desc: "Numbers with provenance attached" },
+  { to: "/documents", label: "Documents", desc: "The full source register" },
+  { to: "/timeline", label: "Chronology", desc: "50 years of institutional design" },
+  { to: "/methodology", label: "Methodology", desc: "How records earn their place" },
+  { to: "/glossary", label: "Glossary", desc: "Terms, defined before use" },
+];
+
 /** Wordmark: a small analytical "frame" glyph + two-line wordmark. */
 export function Wordmark({ light = false }: { light?: boolean }) {
   return (
@@ -81,17 +89,15 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-border/80 bg-paper/90 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        <Wordmark />
-
-        <nav className="hidden items-center gap-1 xl:flex" aria-label="Primary">
-          {NAV_ITEMS.slice(1, 7).map((item) => (
+        <Wordmark />        <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
+          {NAV_ITEMS.slice(1, 6).map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
               end={item.end}
               className={({ isActive }) =>
-                cn(
-                  "rounded-md px-2.5 py-1.5 text-[13px] font-medium transition-colors",
+cn(
+                  "rounded-md px-2 py-1.5 text-[13px] font-medium transition-colors",
                   isActive
                     ? "bg-forest/8 text-forest"
                     : "text-muted-foreground hover:bg-muted hover:text-foreground",
@@ -101,6 +107,36 @@ export function SiteHeader() {
               {item.label}
             </NavLink>
           ))}
+          {/* Resources dropdown */}
+          <DropdownMenu>
+            <DropdownMenuTrigger className="rounded-md px-2 py-1.5 text-[13px] font-medium text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:bg-muted">
+              Resources
+              <ChevronDown className="ml-0.5 inline size-3" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" className="w-64">
+              {RESOURCES_ITEMS.map((item) => (
+                <DropdownMenuItem key={item.to} asChild>
+                  <Link to={item.to} className="flex cursor-pointer flex-col gap-0.5 py-2.5">
+                    <span className="text-sm font-medium text-foreground">{item.label}</span>
+                    <span className="text-xs text-muted-foreground">{item.desc}</span>
+                  </Link>
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <NavLink
+            to="/about"
+            className={({ isActive }) =>
+cn(
+                "rounded-md px-2 py-1.5 text-[13px] font-medium transition-colors",
+                isActive
+                  ? "bg-forest/8 text-forest"
+                  : "text-muted-foreground hover:bg-muted hover:text-foreground",
+              )
+            }
+          >
+            About
+          </NavLink>
         </nav>
 
         <div className="flex items-center gap-2">
@@ -193,7 +229,7 @@ export function SiteHeader() {
 
       {/* Mobile menu */}
       {open && (
-        <div className="border-t border-border bg-paper xl:hidden">
+        <div className="max-h-[75vh] overflow-y-auto border-t border-border bg-paper xl:hidden">
           <nav className="mx-auto grid max-w-7xl gap-1 px-4 py-4 sm:px-6" aria-label="Mobile">
             {NAV_ITEMS.map((item) => (
               <NavLink
@@ -210,6 +246,22 @@ export function SiteHeader() {
               >
                 {item.label}
                 <ChevronDown className="size-4 -rotate-90 text-muted-foreground" />
+              </NavLink>
+            ))}
+            <p className="eyebrow mt-3 px-3 pt-2 text-violet-soft">Resources</p>
+            {RESOURCES_ITEMS.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                onClick={() => setOpen(false)}
+                className={({ isActive }) =>
+                  cn(
+                    "rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
+                    isActive && "bg-forest/8 text-forest",
+                  )
+                }
+              >
+                {item.label}
               </NavLink>
             ))}
             <div className="mt-2 grid grid-cols-2 gap-2">
@@ -270,12 +322,14 @@ export function SiteFooter() {
                 ["Observatory", "/observatory"],
                 ["Policy Tracker", "/policy-tracker"],
                 ["Regional Comparisons", "/regional-comparisons"],
+                ["Indicators", "/indicators"],
               ],
             },
             {
               title: "Analysis",
               links: [
                 ["Youth Participation", "/youth-participation"],
+                ["Chronology", "/timeline"],
                 ["Research", "/research"],
                 ["Projects", "/projects"],
               ],
@@ -284,8 +338,10 @@ export function SiteFooter() {
               title: "Lab",
               links: [
                 ["About", "/about"],
-                ["Methodology", "/about"],
-                ["Contact", "/about"],
+                ["Methodology", "/methodology"],
+                ["Documents register", "/documents"],
+                ["Glossary", "/glossary"],
+                ["Briefing room", "/dashboard"],
               ],
             },
           ].map((col) => (

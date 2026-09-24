@@ -15,12 +15,18 @@ const AuthPage = lazy(() => import("./pages/Auth.tsx"));
 const Dashboard = lazy(() => import("./pages/Dashboard.tsx"));
 const NotFound = lazy(() => import("./pages/NotFound.tsx"));
 const Observatory = lazy(() => import("./pages/Observatory.tsx"));
+const CountryProfile = lazy(() => import("./pages/CountryProfile.tsx"));
 const PolicyTracker = lazy(() => import("./pages/PolicyTracker.tsx"));
 const YouthParticipation = lazy(() => import("./pages/YouthParticipation.tsx"));
 const RegionalComparisons = lazy(() => import("./pages/RegionalComparisons.tsx"));
 const Research = lazy(() => import("./pages/Research.tsx"));
 const Projects = lazy(() => import("./pages/Projects.tsx"));
 const About = lazy(() => import("./pages/About.tsx"));
+const Indicators = lazy(() => import("./pages/Indicators.tsx"));
+const Documents = lazy(() => import("./pages/Documents.tsx"));
+const Timeline = lazy(() => import("./pages/Timeline.tsx"));
+const Methodology = lazy(() => import("./pages/Methodology.tsx"));
+const Glossary = lazy(() => import("./pages/Glossary.tsx"));
 
 // Simple loading fallback for route transitions
 function RouteLoading() {
@@ -140,11 +146,17 @@ createRoot(document.getElementById("root")!).render(
                 }
               />
               <Route path="/observatory" element={<Observatory />} />
+              <Route path="/observatory/country/:countryId" element={<CountryProfile />} />
               <Route path="/policy-tracker" element={<PolicyTracker />} />
               <Route path="/youth-participation" element={<YouthParticipation />} />
               <Route path="/regional-comparisons" element={<RegionalComparisons />} />
               <Route path="/research" element={<Research />} />
               <Route path="/projects" element={<Projects />} />
+              <Route path="/indicators" element={<Indicators />} />
+              <Route path="/documents" element={<Documents />} />
+              <Route path="/timeline" element={<Timeline />} />
+              <Route path="/methodology" element={<Methodology />} />
+              <Route path="/glossary" element={<Glossary />} />
               <Route path="/about" element={<About />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
