@@ -19,6 +19,10 @@ export default defineConfig({
   build: {
     // Enable source maps for better debugging (disable in production if needed)
     sourcemap: false,
+    // Skip gzip-size reporting during builds. Computing compressed sizes on
+    // the large map chunk measurably slows the build, which widens the window
+    // for gateway timeouts on constrained build runners.
+    reportCompressedSize: false,
     // Optimize chunk splitting
     rollupOptions: {
       output: {
@@ -27,6 +31,12 @@ export default defineConfig({
           // Vendor chunks for large libraries
           'react-vendor': ['react', 'react-dom', 'react-router'],
           'convex-vendor': ['convex'],
+          // Isolate the Natural Earth world geometry (~1.2 MB) in its own
+          // stable chunk. It only loads on pages that render a map, keeps
+          // every other chunk small, and is served from cache on repeat
+          // visits. Previously it was fused into the PolicyMap chunk, making
+          // that single artifact far larger than anything else in the app.
+          'world-map': ['@svg-maps/world'],
           // Large UI library chunks
           'radix-ui': [
             '@radix-ui/react-accordion',
@@ -65,8 +75,10 @@ export default defineConfig({
         assetFileNames: 'assets/[name]-[hash].[ext]',
       },
     },
-    // Increase chunk size warning limit for better chunking
-    chunkSizeWarningLimit: 1000,
+    // The isolated world-map chunk legitimately exceeds 1000 kB of raw
+    // geometry (about 399 kB gzipped); raise the limit so its size notice
+    // can't be mistaken for a build failure in the log.
+    chunkSizeWarningLimit: 1300,
     // Target modern browsers for better optimization
     target: 'esnext',
     // Minify options - using esbuild (faster than terser)
