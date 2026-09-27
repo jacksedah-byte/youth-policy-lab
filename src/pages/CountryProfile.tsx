@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import { PageShell } from "@/components/SiteChrome";
+import { useSiteContent } from "@/lib/cms";
 import { AfricaMap } from "@/components/map/PolicyMap";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -34,6 +35,7 @@ const QUALITY_LABEL: Record<string, string> = {
 };
 
 export default function CountryProfile() {
+  const content = useSiteContent();
   const { countryId } = useParams<{ countryId: string }>();
   const rec = countryId ? RECORD_BY_ID.get(countryId) : undefined;
   const profile = countryId ? COUNTRY_PROFILES[countryId] : undefined;
@@ -65,12 +67,12 @@ export default function CountryProfile() {
         <div className="mx-auto max-w-3xl px-4 py-24 text-center">
           <p className="eyebrow text-violet">Unknown record</p>
           <h1 className="mt-3 font-serif-display text-3xl">
-            That country is not in the record.
+            {content["country.unknownTitle"]}
           </h1>
           <Button asChild className="mt-8 bg-forest text-paper hover:bg-forest-deep">
             <Link to="/observatory">
               <ArrowLeft className="mr-1.5 size-4" />
-              Back to the observatory
+              {content["country.backLabel"]}
             </Link>
           </Button>
         </div>
@@ -180,10 +182,7 @@ export default function CountryProfile() {
           <div className="thin-frame mb-10 rounded-xl bg-card p-6">
             <p className="eyebrow text-violet-soft">Data unavailable</p>
             <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground">
-              No verified record exists in the observatory yet for {rec.name}. The
-              Lab reports this gap rather than estimating. Below, everything the
-              platform can still say — demographic context, chronology, and the
-              record's own history — is shown with its provenance.
+              {content["country.noRecord"]}
             </p>
           </div>
         )}

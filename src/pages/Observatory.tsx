@@ -10,6 +10,7 @@ import {
   Search,
 } from "lucide-react";
 import { api } from "@/convex/_generated/api";
+import { useSiteContent } from "@/lib/cms";
 import { PageShell, PageIntro } from "@/components/SiteChrome";
 import { AfricaMap, WorldMap } from "@/components/map/PolicyMap";
 import { Button } from "@/components/ui/button";
@@ -41,6 +42,7 @@ const QUALITY_LABEL: Record<string, string> = {
 };
 
 export default function Observatory() {
+  const content = useSiteContent();
   const [searchParams, setSearchParams] = useSearchParams();
   const selectedId = searchParams.get("country");
   const [view, setView] = useState<"africa" | "world">("africa");
@@ -100,9 +102,9 @@ export default function Observatory() {
   return (
     <PageShell>
       <PageIntro
-        eyebrow="Observatory"
-        title="The state of youth policy, country by country."
-        lede="Structured records for African youth policy frameworks — what exists, what stage it has reached, and which institutions carry it — with a comparison set spanning five other regions. Grey countries are known gaps, not omissions."
+        eyebrow={content["intro.observatory.eyebrow"]}
+        title={content["intro.observatory.title"]}
+        lede={content["intro.observatory.lede"]}
         accent="violet"
       />
 

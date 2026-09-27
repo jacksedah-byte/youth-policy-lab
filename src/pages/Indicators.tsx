@@ -11,6 +11,7 @@ import {
   YAxis,
 } from "recharts";
 import { Info } from "lucide-react";
+import { useSiteContent } from "@/lib/cms";
 import { PageShell, PageIntro } from "@/components/SiteChrome";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { RECORD_BY_ID } from "@/lib/mapData";
@@ -107,6 +108,7 @@ function IndicatorChart({ indicatorKey }: { indicatorKey: string }) {
 }
 
 export default function Indicators() {
+  const content = useSiteContent();
   const [active, setActive] = useState(INDICATORS[0].key);
 
   // Sortable table for the active indicator
@@ -125,9 +127,9 @@ export default function Indicators() {
   return (
     <PageShell>
       <PageIntro
-        eyebrow="Indicators"
-        title="Numbers with their provenance attached."
-        lede="Every indicator carries three things most dashboards omit: where the number came from, what kind of number it is — estimated or reported — and why it should not be over-read. Indicators here are context for the records, never scores of them."
+        eyebrow={content["intro.indicators.eyebrow"]}
+        title={content["intro.indicators.title"]}
+        lede={content["intro.indicators.lede"]}
         accent="violet"
       />
 

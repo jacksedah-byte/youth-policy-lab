@@ -7,7 +7,7 @@ import { ConvexReactClient } from "convex/react";
 import React, { StrictMode, useEffect, lazy, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Route, Routes, useLocation } from "react-router";
-import { useThemeApplier } from "@/lib/cms";
+import { useAssetsApplier, useThemeApplier } from "@/lib/cms";
 import { motion } from "framer-motion";
 import { EASE } from "@/lib/motion";
 import "./index.css";
@@ -57,6 +57,7 @@ function RouteLoading() {
 /** Applies CMS theme overrides (accent colour, dark mode) app-wide. */
 function ThemeBridge() {
   useThemeApplier();
+  useAssetsApplier();
   return null;
 }
 

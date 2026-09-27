@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
 import { ArrowRight } from "lucide-react";
+import { useSiteContent } from "@/lib/cms";
 import { PageShell, PageIntro } from "@/components/SiteChrome";
 import { COUNTRIES, type CountryRecord } from "@/lib/mapData";
 import { RESERVED_SEATS_REGISTER } from "@/lib/enriched";
@@ -63,6 +64,7 @@ function matches(rec: CountryRecord, key: MechanismType): boolean {
 }
 
 export default function YouthParticipation() {
+  const content = useSiteContent();
   const [tab, setTab] = useState<MechanismType>("National youth council");
   const active = MECHANISMS.find((m) => m.key === tab)!;
 
@@ -71,9 +73,9 @@ export default function YouthParticipation() {
   return (
     <PageShell>
       <PageIntro
-        eyebrow="Youth Participation"
-        title="Four rungs from voice to co-decision."
-        lede="Participation is not one thing. The Lab distinguishes mechanisms that give young people a voice, a presence, an influence, and finally a vote — and records which of the four each country's arrangements actually provide."
+        eyebrow={content["intro.participation.eyebrow"]}
+        title={content["intro.participation.title"]}
+        lede={content["intro.participation.lede"]}
         accent="sage"
       />
 

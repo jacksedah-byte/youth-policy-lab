@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
 import { ArrowUpRight, BookOpen, FileCheck2, ScrollText } from "lucide-react";
+import { useSiteContent } from "@/lib/cms";
 import { PageShell, PageIntro } from "@/components/SiteChrome";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
@@ -89,6 +90,7 @@ const PAPERS: Paper[] = [
 const KINDS: (Kind | "All")[] = ["All", "Working paper", "Methods brief", "Comparative note", "Data release"];
 
 export default function Research() {
+  const content = useSiteContent();
   const [kind, setKind] = useState<(typeof KINDS)[number]>("All");
 
   const papers = useMemo(
@@ -99,9 +101,9 @@ export default function Research() {
   return (
     <PageShell>
       <PageIntro
-        eyebrow="Research"
-        title="Working papers, briefs and a public method."
-        lede="The Lab publishes its reasoning, not just its results: how records are verified, why no scores are published, and what the comparative record shows when youth policy is taken seriously as an institution."
+        eyebrow={content["intro.research.eyebrow"]}
+        title={content["intro.research.title"]}
+        lede={content["intro.research.lede"]}
         accent="violet"
       />
 

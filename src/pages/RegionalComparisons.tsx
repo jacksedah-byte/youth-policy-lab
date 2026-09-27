@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router";
+import { useSiteContent } from "@/lib/cms";
 import { PageShell, PageIntro } from "@/components/SiteChrome";
 import { WorldMap } from "@/components/map/PolicyMap";
 import { REGION_LIST, RECORD_BY_ID, type Region } from "@/lib/mapData";
@@ -105,6 +106,7 @@ const SHORT_LABEL: Record<Region, string> = {
 };
 
 export default function RegionalComparisons() {
+  const content = useSiteContent();
   const [searchParams, setSearchParams] = useSearchParams();
   const regionParam = searchParams.get("region") as Region | null;
   const [questionIdx, setQuestionIdx] = useState(0);
@@ -134,9 +136,9 @@ export default function RegionalComparisons() {
   return (
     <PageShell>
       <PageIntro
-        eyebrow="Regional Comparisons"
-        title="The same questions, asked of every region."
-        lede="Comparison is the Lab's core discipline: identical questions about institutions, representation and money, posed to every region — with Africa in primary focus and the other five regions as the comparison set."
+        eyebrow={content["intro.comparisons.eyebrow"]}
+        title={content["intro.comparisons.title"]}
+        lede={content["intro.comparisons.lede"]}
         accent="sand"
       />
 

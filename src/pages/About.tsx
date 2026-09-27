@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { Link, useSearchParams } from "react-router";
 import { ArrowRight, Compass, Flag, Target } from "lucide-react";
+import { useSiteContent } from "@/lib/cms";
 import { PageShell, PageIntro } from "@/components/SiteChrome";
 import { AfricaMap } from "@/components/map/PolicyMap";
 import { Button } from "@/components/ui/button";
@@ -30,6 +31,7 @@ const TIMELINE = [
 ];
 
 export default function About() {
+  const content = useSiteContent();
   const [searchParams] = useSearchParams();
   const preselected = searchParams.get("country");
 
@@ -41,9 +43,9 @@ export default function About() {
   return (
     <PageShell>
       <PageIntro
-        eyebrow="About the Lab"
-        title="Evidence on youth participation, built to be checked."
-        lede="The Youth Policy & Governance Lab exists because the debate about young people in governance is full of assertion and thin on verifiable record. We publish what can be cited, mark what cannot, and let the gaps speak."
+        eyebrow={content["intro.about.eyebrow"]}
+        title={content["intro.about.title"]}
+        lede={content["intro.about.lede"]}
         accent="sage"
       />
 

@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import { ArrowUpRight, CircleDashed, MapPinned, Microscope, Network } from "lucide-react";
+import { useSiteContent } from "@/lib/cms";
 import { PageShell, PageIntro } from "@/components/SiteChrome";
 import { cn } from "@/lib/utils";
 
@@ -61,12 +62,13 @@ const STATUS_STYLE: Record<Status, string> = {
 };
 
 export default function Projects() {
+  const content = useSiteContent();
   return (
     <PageShell>
       <PageIntro
-        eyebrow="Projects"
-        title="The Lab's running instruments."
-        lede="Each project is a standing instrument that feeds the observatory — a dataset, a register, an audit — with a defined scope and a public status. Nothing here is decorative; every project ends in a record."
+        eyebrow={content["intro.projects.eyebrow"]}
+        title={content["intro.projects.title"]}
+        lede={content["intro.projects.lede"]}
         accent="violet"
       />
 

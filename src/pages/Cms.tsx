@@ -15,6 +15,10 @@ import {
   Layers,
   FileText,
   Rocket,
+  Image,
+  ListTree,
+  LayoutTemplate,
+  Info,
 } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
@@ -164,6 +168,144 @@ const GROUPS: GroupDef[] = [
       { key: "cta.lede", label: "Lede", multiline: true },
       { key: "cta.primary", label: "Primary button" },
       { key: "cta.secondary", label: "Secondary button" },
+    ],
+  },
+  {
+    id: "navigation",
+    label: "Navigation",
+    icon: ListTree,
+    fields: [
+      { key: "nav.home", label: "Home" },
+      { key: "nav.observatory", label: "Observatory" },
+      { key: "nav.policy-tracker", label: "Policy Tracker" },
+      { key: "nav.radar", label: "Radar" },
+      { key: "nav.youth-participation", label: "Youth Participation" },
+      { key: "nav.regional-comparisons", label: "Regional Comparisons" },
+      { key: "nav.research", label: "Research" },
+      { key: "nav.projects", label: "Projects" },
+      { key: "nav.about", label: "About" },
+      { key: "nav.resourcesLabel", label: "Resources dropdown label" },
+      { key: "nav.exploreData", label: "“Explore the Data” button" },
+      { key: "nav.signIn", label: "“Sign in” button" },
+      { key: "nav.briefingRoom", label: "“Briefing room” label" },
+      { key: "nav.signOut", label: "“Sign out” label" },
+    ],
+  },
+  {
+    id: "resources",
+    label: "Resources dropdown",
+    icon: ListTree,
+    fields: [
+      { key: "resources.indicators.label", label: "Indicators — label" },
+      { key: "resources.indicators.desc", label: "Indicators — description" },
+      { key: "resources.documents.label", label: "Documents — label" },
+      { key: "resources.documents.desc", label: "Documents — description" },
+      { key: "resources.timeline.label", label: "Chronology — label" },
+      { key: "resources.timeline.desc", label: "Chronology — description" },
+      { key: "resources.methodology.label", label: "Methodology — label" },
+      { key: "resources.methodology.desc", label: "Methodology — description" },
+      { key: "resources.glossary.label", label: "Glossary — label" },
+      { key: "resources.glossary.desc", label: "Glossary — description" },
+    ],
+  },
+  {
+    id: "footer",
+    label: "Footer links",
+    icon: ListTree,
+    fields: [
+      { key: "footer.col1.title", label: "Column 1 — title" },
+      { key: "footer.col1.l1", label: "Column 1 — link 1" },
+      { key: "footer.col1.l2", label: "Column 1 — link 2" },
+      { key: "footer.col1.l3", label: "Column 1 — link 3" },
+      { key: "footer.col1.l4", label: "Column 1 — link 4" },
+      { key: "footer.col1.l5", label: "Column 1 — link 5" },
+      { key: "footer.col2.title", label: "Column 2 — title" },
+      { key: "footer.col2.l1", label: "Column 2 — link 1" },
+      { key: "footer.col2.l2", label: "Column 2 — link 2" },
+      { key: "footer.col2.l3", label: "Column 2 — link 3" },
+      { key: "footer.col2.l4", label: "Column 2 — link 4" },
+      { key: "footer.col3.title", label: "Column 3 — title" },
+      { key: "footer.col3.l1", label: "Column 3 — link 1" },
+      { key: "footer.col3.l2", label: "Column 3 — link 2" },
+      { key: "footer.col3.l3", label: "Column 3 — link 3" },
+      { key: "footer.col3.l4", label: "Column 3 — link 4" },
+      { key: "footer.col3.l5", label: "Column 3 — link 5" },
+      { key: "footer.cartography", label: "Cartography note" },
+      { key: "footer.copyright", label: "Copyright note" },
+    ],
+  },
+  {
+    id: "pageIntros",
+    label: "Page intros — data pages",
+    icon: LayoutTemplate,
+    fields: [
+      { key: "intro.observatory.eyebrow", label: "Observatory — eyebrow" },
+      { key: "intro.observatory.title", label: "Observatory — title", multiline: true },
+      { key: "intro.observatory.lede", label: "Observatory — lede", multiline: true },
+      { key: "intro.tracker.eyebrow", label: "Policy Tracker — eyebrow" },
+      { key: "intro.tracker.title", label: "Policy Tracker — title", multiline: true },
+      { key: "intro.tracker.lede", label: "Policy Tracker — lede", multiline: true },
+      { key: "intro.participation.eyebrow", label: "Youth Participation — eyebrow" },
+      { key: "intro.participation.title", label: "Youth Participation — title", multiline: true },
+      { key: "intro.participation.lede", label: "Youth Participation — lede", multiline: true },
+      { key: "intro.comparisons.eyebrow", label: "Regional Comparisons — eyebrow" },
+      { key: "intro.comparisons.title", label: "Regional Comparisons — title", multiline: true },
+      { key: "intro.comparisons.lede", label: "Regional Comparisons — lede", multiline: true },
+    ],
+  },
+  {
+    id: "pageIntros2",
+    label: "Page intros — lab pages",
+    icon: LayoutTemplate,
+    fields: [
+      { key: "intro.research.eyebrow", label: "Research — eyebrow" },
+      { key: "intro.research.title", label: "Research — title", multiline: true },
+      { key: "intro.research.lede", label: "Research — lede", multiline: true },
+      { key: "intro.projects.eyebrow", label: "Projects — eyebrow" },
+      { key: "intro.projects.title", label: "Projects — title", multiline: true },
+      { key: "intro.projects.lede", label: "Projects — lede", multiline: true },
+      { key: "intro.about.eyebrow", label: "About — eyebrow" },
+      { key: "intro.about.title", label: "About — title", multiline: true },
+      { key: "intro.about.lede", label: "About — lede", multiline: true },
+      { key: "intro.radar.title", label: "Radar — title" },
+      { key: "intro.radar.lede", label: "Radar — lede", multiline: true },
+    ],
+  },
+  {
+    id: "pageIntros3",
+    label: "Page intros — library pages",
+    icon: LayoutTemplate,
+    fields: [
+      { key: "intro.indicators.eyebrow", label: "Indicators — eyebrow" },
+      { key: "intro.indicators.title", label: "Indicators — title", multiline: true },
+      { key: "intro.indicators.lede", label: "Indicators — lede", multiline: true },
+      { key: "intro.documents.eyebrow", label: "Documents — eyebrow" },
+      { key: "intro.documents.title", label: "Documents — title", multiline: true },
+      { key: "intro.documents.lede", label: "Documents — lede", multiline: true },
+      { key: "intro.timeline.eyebrow", label: "Chronology — eyebrow" },
+      { key: "intro.timeline.title", label: "Chronology — title", multiline: true },
+      { key: "intro.timeline.lede", label: "Chronology — lede", multiline: true },
+      { key: "intro.methodology.eyebrow", label: "Methodology — eyebrow" },
+      { key: "intro.methodology.title", label: "Methodology — title", multiline: true },
+      { key: "intro.methodology.lede", label: "Methodology — lede", multiline: true },
+      { key: "intro.glossary.eyebrow", label: "Glossary — eyebrow" },
+      { key: "intro.glossary.title", label: "Glossary — title", multiline: true },
+      { key: "intro.glossary.lede", label: "Glossary — lede", multiline: true },
+    ],
+  },
+  {
+    id: "authDash",
+    label: "Sign-in & dashboard",
+    icon: Info,
+    fields: [
+      { key: "auth.eyebrow", label: "Sign-in — eyebrow" },
+      { key: "auth.title", label: "Sign-in — title" },
+      { key: "auth.lede", label: "Sign-in — lede", multiline: true },
+      { key: "intro.dashboard.title", label: "Dashboard — title" },
+      { key: "intro.dashboard.lede", label: "Dashboard — lede", multiline: true },
+      { key: "country.unknownTitle", label: "Country profile — unknown title", multiline: true },
+      { key: "country.backLabel", label: "Country profile — back button" },
+      { key: "country.noRecord", label: "Country profile — no-record note", multiline: true },
     ],
   },
 ];
@@ -359,6 +501,93 @@ function EntriesEditor({ collection }: { collection: "papers" | "rungs" }) {
 }
 
 /* ------------------------------------------------------------------ */
+/* Assets editor — logo, favicon, browser tab title, meta description  */
+/* ------------------------------------------------------------------ */
+
+function AssetsEditor({
+  assets,
+  onChange,
+}: {
+  assets: Record<string, string>;
+  onChange: (key: string, value: string) => void;
+}) {
+  const fields: { key: string; label: string; hint: string; multiline?: boolean }[] = [
+    {
+      key: "assets.logoUrl",
+      label: "Logo image URL",
+      hint:
+        "Paste an image URL or a /path to a bundled file. Leave empty to use the built-in wordmark glyph. Shown in the header, footer and sign-in page.",
+    },
+    {
+      key: "assets.faviconUrl",
+      label: "Favicon (web icon) URL",
+      hint:
+        "The icon browsers show on the tab and in bookmarks. Default: /logo.svg. SVG or PNG URLs both work.",
+    },
+    {
+      key: "assets.siteTitle",
+      label: "Browser tab title",
+      hint: "The text in the browser tab and search results.",
+    },
+    {
+      key: "assets.metaDescription",
+      label: "Meta description",
+      hint: "The summary shown under the site name in search results.",
+      multiline: true,
+    },
+  ];
+  return (
+    <div className="grid gap-4">
+      <div className="thin-frame rounded-lg bg-muted/40 p-4">
+        <p className="eyebrow text-violet">Preview</p>
+        <div className="mt-3 flex items-center gap-3">
+          <img
+            src={assets["assets.logoUrl"] || "/logo.svg"}
+            alt="Current logo"
+            className="size-10 rounded-md border border-border bg-card object-contain p-1"
+            onError={(e) => {
+              (e.target as HTMLImageElement).style.opacity = "0.3";
+            }}
+          />
+          <div className="min-w-0">
+            <p className="truncate text-sm font-semibold">
+              {assets["assets.siteTitle"] || "Youth Policy & Governance Lab"}
+            </p>
+            <p className="truncate text-xs text-muted-foreground">
+              {assets["assets.faviconUrl"] || "/logo.svg"} — favicon
+            </p>
+          </div>
+        </div>
+      </div>
+      {fields.map((f) => (
+        <div key={f.key} className="grid gap-1.5">
+          <label htmlFor={`a-${f.key}`} className="text-[13px] font-medium text-foreground">
+            {f.label}
+          </label>
+          {f.multiline ? (
+            <Textarea
+              id={`a-${f.key}`}
+              rows={2}
+              value={assets[f.key] ?? ""}
+              onChange={(e) => onChange(f.key, e.target.value)}
+              className="resize-y bg-card"
+            />
+          ) : (
+            <Input
+              id={`a-${f.key}`}
+              value={assets[f.key] ?? ""}
+              onChange={(e) => onChange(f.key, e.target.value)}
+              className="bg-card"
+            />
+          )}
+          <p className="text-[11px] leading-relaxed text-muted-foreground">{f.hint}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
 /* Theme editor                                                        */
 /* ------------------------------------------------------------------ */
 
@@ -440,7 +669,7 @@ function ThemeEditor({
 /* Page                                                                */
 /* ------------------------------------------------------------------ */
 
-type Tab = "content" | "entries" | "design";
+type Tab = "content" | "entries" | "assets" | "design";
 
 export default function Cms() {
   const { user, isLoading } = useAuth();
@@ -451,6 +680,13 @@ export default function Cms() {
   const saveContent = useMutation(api.cms.saveContent);
   const saveTheme = useMutation(api.cms.saveTheme);
   const resetKey = useMutation(api.cms.resetKey);
+
+  const ASSET_KEYS = ["assets.logoUrl", "assets.faviconUrl", "assets.siteTitle", "assets.metaDescription"];
+
+  const handleAssetChange = (key: string, value: string) => {
+    setDraft((d) => ({ ...(d ?? content), [key]: value }));
+    setDirty(true);
+  };
 
   const [tab, setTab] = useState<Tab>("content");
   const [activeGroup, setActiveGroup] = useState<string>("brand");
@@ -567,6 +803,7 @@ export default function Cms() {
               [
                 ["content", "Content", Type],
                 ["entries", "Entries", FileText],
+                ["assets", "Logo & assets", Image],
                 ["design", "Design", Palette],
               ] as const
             ).map(([id, label, Icon]) => (
@@ -645,6 +882,22 @@ export default function Cms() {
               />
             </section>
           </div>
+        )}
+
+        {tab === "assets" && (
+          <section className="thin-frame mt-8 rounded-xl bg-card p-6">
+            <h2 className="font-serif-display text-xl">Logo, favicon & site identity</h2>
+            <p className="mt-1 mb-4 text-sm text-muted-foreground">
+              The logo shown across the site, the browser-tab icon, the tab title and
+              the search-engine description — all editable here.
+            </p>
+            <AssetsEditor assets={merged} onChange={handleAssetChange} />
+            <div className="mt-4 flex items-center justify-between border-t border-border pt-4">
+              <p className="num text-[10px] tracking-wide text-muted-foreground uppercase">
+                {saving ? "Saving…" : "Press save changes to publish"}
+              </p>
+            </div>
+          </section>
         )}
 
         {tab === "entries" && (

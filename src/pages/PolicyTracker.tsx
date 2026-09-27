@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { Search } from "lucide-react";
+import { useSiteContent } from "@/lib/cms";
 import { PageShell, PageIntro } from "@/components/SiteChrome";
 import { Input } from "@/components/ui/input";
 import {
@@ -29,6 +30,7 @@ const STATUS_CHIP: Record<string, string> = {
 };
 
 export default function PolicyTracker() {
+  const content = useSiteContent();
   const [searchParams, setSearchParams] = useSearchParams();
   const statusParam = searchParams.get("status") as PolicyStatus | null;
   const [query, setQuery] = useState("");
@@ -80,9 +82,9 @@ export default function PolicyTracker() {
   return (
     <PageShell>
       <PageIntro
-        eyebrow="Policy Tracker"
-        title="Every framework, its stage, its sources."
-        lede="A running ledger of national youth policy frameworks — proposed, consulted on, adopted, implemented or under review — plus partial records where verification is still under way. Status describes the policy cycle only; the Lab publishes no scores."
+        eyebrow={content["intro.tracker.eyebrow"]}
+        title={content["intro.tracker.title"]}
+        lede={content["intro.tracker.lede"]}
         accent="sand"
       />
 

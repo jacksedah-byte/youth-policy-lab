@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import { ArrowUpRight } from "lucide-react";
+import { useSiteContent } from "@/lib/cms";
 import { PageShell, PageIntro } from "@/components/SiteChrome";
 import { RECORD_BY_ID } from "@/lib/mapData";
 import { TIMELINE_EVENTS } from "@/lib/enriched";
@@ -17,12 +18,13 @@ const TONE_DOT: Record<string, string> = {
 };
 
 export default function Timeline() {
+  const content = useSiteContent();
   return (
     <PageShell>
       <PageIntro
-        eyebrow="Chronology"
-        title="Fifty years of institutional design, one line."
-        lede="Youth governance institutions were not built in one moment but accumulated across five decades — statutes, seats, funds and frameworks, each with a date. The chronology shows the accumulation; the observatory shows what it adds up to."
+        eyebrow={content["intro.timeline.eyebrow"]}
+        title={content["intro.timeline.title"]}
+        lede={content["intro.timeline.lede"]}
         accent="violet"
       />
 

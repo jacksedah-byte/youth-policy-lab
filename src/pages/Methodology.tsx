@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import { ArrowUpRight } from "lucide-react";
+import { useSiteContent } from "@/lib/cms";
 import { PageShell, PageIntro } from "@/components/SiteChrome";
 import {
   CHANGELOG,
@@ -16,12 +17,13 @@ const TONE_DOT: Record<string, string> = {
 };
 
 export default function Methodology() {
+  const content = useSiteContent();
   return (
     <PageShell>
       <PageIntro
-        eyebrow="Methodology"
-        title="How a record earns its place on the map."
-        lede="The Lab's claims are only as strong as the process behind them. This page is that process, written out: what each field means, how it gets filled, what the quality marks say, where the method stops — and everything that changed, dated."
+        eyebrow={content["intro.methodology.eyebrow"]}
+        title={content["intro.methodology.title"]}
+        lede={content["intro.methodology.lede"]}
         accent="violet"
       />
 

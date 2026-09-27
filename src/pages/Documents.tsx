@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { FileText, Search } from "lucide-react";
+import { useSiteContent } from "@/lib/cms";
 import { PageShell, PageIntro } from "@/components/SiteChrome";
 import { Input } from "@/components/ui/input";
 import { RECORD_BY_ID } from "@/lib/mapData";
@@ -23,6 +24,7 @@ const STATUS_STYLE: Record<string, string> = {
 };
 
 export default function Documents() {
+  const content = useSiteContent();
   const [searchParams, setSearchParams] = useSearchParams();
   const typeParam = searchParams.get("type");
   const [query, setQuery] = useState("");
@@ -56,9 +58,9 @@ export default function Documents() {
   return (
     <PageShell>
       <PageIntro
-        eyebrow="Documents"
-        title="The source register, open to inspection."
-        lede="Every field in the observatory traces to a document in this register. Each entry records its type, indexing status and what it verified — because a claim is only as good as its citation trail."
+        eyebrow={content["intro.documents.eyebrow"]}
+        title={content["intro.documents.title"]}
+        lede={content["intro.documents.lede"]}
         accent="sand"
       />
 

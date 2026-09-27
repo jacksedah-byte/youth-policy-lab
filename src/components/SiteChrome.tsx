@@ -22,68 +22,79 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useAuth } from "@/hooks/use-auth";
-import { useIsAdmin, useSiteContent } from "@/lib/cms";
+import { useIsAdmin, useSiteAssets, useSiteContent } from "@/lib/cms";
 import { EASE } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
-  { to: "/", label: "Home", end: true },
-  { to: "/observatory", label: "Observatory" },
-  { to: "/policy-tracker", label: "Policy Tracker" },
-  { to: "/radar", label: "Radar" },
-  { to: "/youth-participation", label: "Youth Participation" },
-  { to: "/regional-comparisons", label: "Regional Comparisons" },
-  { to: "/research", label: "Research" },
-  { to: "/projects", label: "Projects" },
-  { to: "/about", label: "About" },
+  { to: "/", labelKey: "nav.home", end: true },
+  { to: "/observatory", labelKey: "nav.observatory" },
+  { to: "/policy-tracker", labelKey: "nav.policy-tracker" },
+  { to: "/radar", labelKey: "nav.radar" },
+  { to: "/youth-participation", labelKey: "nav.youth-participation" },
+  { to: "/regional-comparisons", labelKey: "nav.regional-comparisons" },
+  { to: "/research", labelKey: "nav.research" },
+  { to: "/projects", labelKey: "nav.projects" },
+  { to: "/about", labelKey: "nav.about" },
 ];
 
 const RESOURCES_ITEMS = [
-  { to: "/indicators", label: "Indicators", desc: "Numbers with provenance attached" },
-  { to: "/documents", label: "Documents", desc: "The full source register" },
-  { to: "/timeline", label: "Chronology", desc: "50 years of institutional design" },
-  { to: "/methodology", label: "Methodology", desc: "How records earn their place" },
-  { to: "/glossary", label: "Glossary", desc: "Terms, defined before use" },
+  { to: "/indicators", labelKey: "resources.indicators.label", descKey: "resources.indicators.desc" },
+  { to: "/documents", labelKey: "resources.documents.label", descKey: "resources.documents.desc" },
+  { to: "/timeline", labelKey: "resources.timeline.label", descKey: "resources.timeline.desc" },
+  { to: "/methodology", labelKey: "resources.methodology.label", descKey: "resources.methodology.desc" },
+  { to: "/glossary", labelKey: "resources.glossary.label", descKey: "resources.glossary.desc" },
 ];
 
-/** Wordmark: a small analytical "frame" glyph + two-line wordmark. */
+/** Wordmark: CMS-configurable logo image or the built-in analytical frame glyph. */
 export function Wordmark({ light = false }: { light?: boolean }) {
   const content = useSiteContent();
+  const assets = useSiteAssets();
   return (
     <Link to="/" className="group flex items-center gap-2.5">
-      <motion.span
-        aria-hidden
-        whileHover={{ rotate: 90 }}
-        transition={{ duration: 0.4, ease: EASE }}
-        className={cn(
-          "grid size-8 shrink-0 place-items-center rounded-[4px] border",
-          light ? "border-white/25 bg-white/5" : "border-violet/30 bg-violet/5",
-        )}
-      >
-        <svg viewBox="0 0 24 24" className="size-4.5" fill="none">
-          <rect
-            x="3.5"
-            y="3.5"
-            width="7"
-            height="7"
-            stroke={light ? "#b7a6e3" : "#5b21b6"}
-            strokeWidth="1.6"
-          />
-          <rect x="13.5" y="3.5" width="7" height="7" fill="#8b6fd8" />
-          <rect
-            x="3.5"
-            y="13.5"
-            width="7"
-            height="7"
-            fill={light ? "#c4b5fd" : "#16161a"}
-          />
-          <path
-            d="M13.5 17h7M17 13.5v7"
-            stroke={light ? "#f6f5f9" : "#131316"}
-            strokeWidth="1.6"
-          />
-        </svg>
-      </motion.span>
+      {assets.logoUrl ? (
+        <motion.img
+          src={assets.logoUrl}
+          alt=""
+          whileHover={{ rotate: 90 }}
+          transition={{ duration: 0.4, ease: EASE }}
+          className="size-8 shrink-0 rounded-[4px] object-contain"
+        />
+      ) : (
+        <motion.span
+          aria-hidden
+          whileHover={{ rotate: 90 }}
+          transition={{ duration: 0.4, ease: EASE }}
+          className={cn(
+            "grid size-8 shrink-0 place-items-center rounded-[4px] border",
+            light ? "border-white/25 bg-white/5" : "border-violet/30 bg-violet/5",
+          )}
+        >
+          <svg viewBox="0 0 24 24" className="size-4.5" fill="none">
+            <rect
+              x="3.5"
+              y="3.5"
+              width="7"
+              height="7"
+              stroke={light ? "#b7a6e3" : "#5b21b6"}
+              strokeWidth="1.6"
+            />
+            <rect x="13.5" y="3.5" width="7" height="7" fill="#8b6fd8" />
+            <rect
+              x="3.5"
+              y="13.5"
+              width="7"
+              height="7"
+              fill={light ? "#c4b5fd" : "#16161a"}
+            />
+            <path
+              d="M13.5 17h7M17 13.5v7"
+              stroke={light ? "#f6f5f9" : "#131316"}
+              strokeWidth="1.6"
+            />
+          </svg>
+        </motion.span>
+      )}
       <span className="leading-tight">
         <span
           className={cn(
@@ -126,6 +137,7 @@ export function SiteHeader() {
   const location = useLocation();
   const { isLoading: authLoading, isAuthenticated, user, signOut } = useAuth();
   const isAdmin = useIsAdmin();
+  const content = useSiteContent();
 
   useEffect(() => setOpen(false), [location.pathname]);
 
@@ -165,13 +177,13 @@ export function SiteHeader() {
         <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
           {NAV_ITEMS.slice(1, 7).map((item) => (
             <NavLink key={item.to} to={item.to} end={item.end} className={linkClass}>
-              {item.label}
+              {content[item.labelKey]}
             </NavLink>
           ))}
           {/* Resources dropdown */}
           <DropdownMenu>
             <DropdownMenuTrigger className="rounded-md px-2 py-1.5 text-[13px] font-medium text-paper/70 outline-none transition-colors hover:bg-white/5 hover:text-paper focus-visible:bg-white/5">
-              Resources
+              {content["nav.resourcesLabel"]}
               <ChevronDown className="ml-0.5 inline size-3" />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="w-64 border-border bg-charcoal">
@@ -181,22 +193,22 @@ export function SiteHeader() {
                     to={item.to}
                     className="flex cursor-pointer flex-col gap-0.5 py-2.5 focus:bg-white/5"
                   >
-                    <span className="text-sm font-medium text-paper">{item.label}</span>
-                    <span className="text-xs text-paper/50">{item.desc}</span>
+                    <span className="text-sm font-medium text-paper">{content[item.labelKey]}</span>
+                    <span className="text-xs text-paper/50">{content[item.descKey]}</span>
                   </Link>
                 </DropdownMenuItem>
               ))}
             </DropdownMenuContent>
           </DropdownMenu>
           <NavLink to="/about" className={linkClass}>
-            About
+            {content["nav.about"]}
           </NavLink>
         </nav>
 
         <div className="flex items-center gap-2">
           <button
             type="button"
-            aria-label="Search the data"
+            aria-label={content["nav.searchAria"]}
             onClick={() => navigate("/observatory")}
             className="hidden size-9 items-center justify-center rounded-md border border-white/15 text-paper/70 transition-colors hover:border-violet-soft/60 hover:text-paper md:inline-flex"
           >
@@ -206,7 +218,7 @@ export function SiteHeader() {
             asChild
             className="hidden bg-violet text-paper hover:bg-violet-soft md:inline-flex"
           >
-            <Link to="/observatory">Explore the Data</Link>
+            <Link to="/observatory">{content["nav.exploreData"]}</Link>
           </Button>
 
           {/* Auth-aware account menu */}
@@ -244,7 +256,7 @@ export function SiteHeader() {
                     className="flex cursor-pointer items-center gap-2 focus:bg-white/5"
                   >
                     <LayoutDashboard className="size-4" />
-                    Briefing room
+                    {content["nav.briefingRoom"]}
                   </Link>
                 </DropdownMenuItem>
                 {isAdmin && (
@@ -264,7 +276,7 @@ export function SiteHeader() {
                   className="cursor-pointer text-red-400 focus:text-red-300"
                 >
                   <LogOut className="size-4" />
-                  Sign out
+                  {content["nav.signOut"]}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -284,7 +296,7 @@ export function SiteHeader() {
           <button
             type="button"
             className="inline-flex size-9 items-center justify-center rounded-md border border-white/15 text-paper xl:hidden"
-            aria-label={open ? "Close menu" : "Open menu"}
+            aria-label={open ? content["nav.menuClose"] : content["nav.menuOpen"]}
             aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
           >
@@ -322,12 +334,12 @@ export function SiteHeader() {
                       )
                     }
                   >
-                    {item.label}
+                    {content[item.labelKey]}
                     <ChevronDown className="size-4 -rotate-90 text-paper/40" />
                   </NavLink>
                 </motion.div>
               ))}
-              <p className="eyebrow mt-3 px-3 pt-2 text-violet-soft">Resources</p>
+              <p className="eyebrow mt-3 px-3 pt-2 text-violet-soft">{content["nav.resourcesLabel"]}</p>
               {RESOURCES_ITEMS.map((item) => (
                 <NavLink
                   key={item.to}
@@ -339,7 +351,7 @@ export function SiteHeader() {
                     )
                   }
                 >
-                  {item.label}
+                  {content[item.labelKey]}
                 </NavLink>
               ))}
               <div className="mt-2 grid grid-cols-2 gap-2">
@@ -348,7 +360,7 @@ export function SiteHeader() {
                   className="bg-violet text-paper hover:bg-violet-soft"
                   onClick={() => setOpen(false)}
                 >
-                  <Link to="/observatory">Explore the Data</Link>
+                  <Link to="/observatory">{content["nav.exploreData"]}</Link>
                 </Button>
                 {isAuthenticated ? (
                   <Button
@@ -357,7 +369,7 @@ export function SiteHeader() {
                     className="border-violet-soft/50 text-paper hover:bg-violet/20"
                     onClick={() => setOpen(false)}
                   >
-                    <Link to="/dashboard">Briefing room</Link>
+                    <Link to="/dashboard">{content["nav.briefingRoom"]}</Link>
                   </Button>
                 ) : (
                   <Button
@@ -366,7 +378,7 @@ export function SiteHeader() {
                     className="border-violet-soft/50 text-paper hover:bg-violet/20"
                     onClick={() => setOpen(false)}
                   >
-                    <Link to="/auth?returnTo=%2Fdashboard">Sign in</Link>
+                    <Link to="/auth?returnTo=%2Fdashboard">{content["nav.signIn"]}</Link>
                   </Button>
                 )}
               </div>
@@ -390,50 +402,50 @@ export function SiteFooter() {
               {content["brand.footerBlurb"]}
             </p>
             <p className="num mt-6 text-[10px] tracking-[0.18em] text-paper/40 uppercase">
-              Cartography — Natural Earth · CC-BY 4.0
+              {content["footer.cartography"]}
             </p>
           </div>
           {[
             {
-              title: "Data",
-              links: [
-                ["Observatory", "/observatory"],
-                ["Policy Tracker", "/policy-tracker"],
-                ["Policy Radar", "/radar"],
-                ["Regional Comparisons", "/regional-comparisons"],
-                ["Indicators", "/indicators"],
+              titleKey: "footer.col1.title",
+              linkKeys: [
+                ["footer.col1.l1", "/observatory"],
+                ["footer.col1.l2", "/policy-tracker"],
+                ["footer.col1.l3", "/radar"],
+                ["footer.col1.l4", "/regional-comparisons"],
+                ["footer.col1.l5", "/indicators"],
               ],
             },
             {
-              title: "Analysis",
-              links: [
-                ["Youth Participation", "/youth-participation"],
-                ["Chronology", "/timeline"],
-                ["Research", "/research"],
-                ["Projects", "/projects"],
+              titleKey: "footer.col2.title",
+              linkKeys: [
+                ["footer.col2.l1", "/youth-participation"],
+                ["footer.col2.l2", "/timeline"],
+                ["footer.col2.l3", "/research"],
+                ["footer.col2.l4", "/projects"],
               ],
             },
             {
-              title: "Lab",
-              links: [
-                ["About", "/about"],
-                ["Methodology", "/methodology"],
-                ["Documents register", "/documents"],
-                ["Glossary", "/glossary"],
-                ["Briefing room", "/dashboard"],
+              titleKey: "footer.col3.title",
+              linkKeys: [
+                ["footer.col3.l1", "/about"],
+                ["footer.col3.l2", "/methodology"],
+                ["footer.col3.l3", "/documents"],
+                ["footer.col3.l4", "/glossary"],
+                ["footer.col3.l5", "/dashboard"],
               ],
             },
           ].map((col) => (
-            <div key={col.title}>
-              <p className="eyebrow text-violet-soft">{col.title}</p>
+            <div key={col.titleKey}>
+              <p className="eyebrow text-violet-soft">{content[col.titleKey]}</p>
               <ul className="mt-4 space-y-2.5">
-                {col.links.map(([label, href]) => (
-                  <li key={label}>
+                {col.linkKeys.map(([key, href]) => (
+                  <li key={href}>
                     <Link
                       to={href}
                       className="text-sm text-paper/65 transition-colors hover:text-violet-soft"
                     >
-                      {label}
+                      {content[key]}
                     </Link>
                   </li>
                 ))}
@@ -443,8 +455,7 @@ export function SiteFooter() {
         </div>
         <div className="mt-12 flex flex-col gap-2 border-t border-white/10 pt-6 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs text-paper/45">
-            © {new Date().getFullYear()} {content["brand.name"]}. Research preview — records cite
-            public sources.
+            © {new Date().getFullYear()} {content["brand.name"]}. {content["footer.copyright"]}
           </p>
           <p className="num text-[10px] tracking-[0.18em] text-violet-soft uppercase">
             {content["brand.footerNote"]}

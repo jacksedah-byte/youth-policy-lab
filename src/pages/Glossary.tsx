@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
+import { useSiteContent } from "@/lib/cms";
 import { PageShell, PageIntro } from "@/components/SiteChrome";
 import { Input } from "@/components/ui/input";
 import { GLOSSARY } from "@/lib/enriched";
@@ -15,6 +16,7 @@ const CATEGORY_ACCENT: Record<string, string> = {
 };
 
 export default function Glossary() {
+  const content = useSiteContent();
   const [category, setCategory] = useState<(typeof CATEGORIES)[number]>("All");
   const [query, setQuery] = useState("");
 
@@ -33,9 +35,9 @@ export default function Glossary() {
   return (
     <PageShell>
       <PageIntro
-        eyebrow="Glossary"
-        title="The Lab's vocabulary, defined before it is used."
-        lede="Terms of art do the quiet work of making comparison possible. Each definition below is the one the record fields are actually filled against — not a paraphrase added after the fact."
+        eyebrow={content["intro.glossary.eyebrow"]}
+        title={content["intro.glossary.title"]}
+        lede={content["intro.glossary.lede"]}
         accent="sage"
       />
 

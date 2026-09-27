@@ -14,8 +14,9 @@ import {
   InputOTPSlot,
 } from "@/components/ui/input-otp";
 
+import defaultLogoUrl from "@/assets/logo.svg";
 import { useAuth } from "@/hooks/use-auth";
-import logo from "@/assets/logo.svg";
+import { useSiteAssets, useSiteContent } from "@/lib/cms";
 import { isEmailAllowed } from "@/convex/auth/allowlist";
 import { EASE } from "@/lib/motion";
 import { motion } from "framer-motion";
@@ -25,6 +26,26 @@ import { useNavigate, useSearchParams } from "react-router";
 
 interface AuthProps {
   redirectAfterAuth?: string;
+}
+
+/** Resolves the CMS-configured logo URL against the bundled default mark. */
+
+function AuthLogo() {
+  const assets = useSiteAssets();
+  const content = useSiteContent();
+  const navigate = useNavigate();
+  return (
+    <div className="flex justify-center pt-6">
+      <img
+        src={assets.logoUrl || defaultLogoUrl}
+        alt={content["brand.name"]}
+        width={56}
+        height={56}
+        className="cursor-pointer rounded-lg"
+        onClick={() => navigate("/")}
+      />
+    </div>
+  );
 }
 
 function resolveRedirectAfterAuth(returnTo: string | null, fallback = "/dashboard") {
@@ -37,6 +58,7 @@ function resolveRedirectAfterAuth(returnTo: string | null, fallback = "/dashboar
 function Auth({ redirectAfterAuth }: AuthProps = {}) {
   const { isLoading: authLoading, isAuthenticated, signIn } = useAuth();
   const navigate = useNavigate();
+  const content = useSiteContent();
   const [searchParams] = useSearchParams();
   const redirect = resolveRedirectAfterAuth(
     searchParams.get("returnTo"),
@@ -136,24 +158,15 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
           <Card className="border-white/10 bg-[#141318]/95 pb-0 shadow-[0_40px_90px_-30px_rgba(11,11,14,0.9)] backdrop-blur">
             {step === "signIn" ? (
               <>
+                <AuthLogo />
                 <CardHeader className="text-center">
-                  <div className="flex justify-center">
-                    <img
-                      src={logo}
-                      alt="Youth Policy & Governance Lab"
-                      width={56}
-                      height={56}
-                      className="mt-4 mb-4 cursor-pointer rounded-lg"
-                      onClick={() => navigate("/")}
-                    />
-                  </div>
                   <p className="eyebrow flex items-center justify-center gap-1.5 text-violet-soft">
                     <Lock className="size-3" />
-                    Private access
+                    {content["auth.eyebrow"]}
                   </p>
-                  <CardTitle className="text-xl text-paper">Sign in to the Lab</CardTitle>
+                  <CardTitle className="text-xl text-paper">{content["auth.title"]}</CardTitle>
                   <CardDescription className="text-paper/60">
-                    Authorised accounts only — enter your email to receive a one-time code.
+                    {content["auth.lede"]}
                   </CardDescription>
                 </CardHeader>
                 <form onSubmit={handleEmailSubmit}>

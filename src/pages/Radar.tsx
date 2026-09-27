@@ -24,6 +24,7 @@ import {
   Zap,
 } from "lucide-react";
 import { api } from "@/convex/_generated/api";
+import { useSiteContent } from "@/lib/cms";
 import { PageIntro, PageShell } from "@/components/SiteChrome";
 import { AfricaMap } from "@/components/map/PolicyMap";
 import { Button } from "@/components/ui/button";
@@ -85,6 +86,7 @@ const AFRICA_MEDIAN: Record<SignalDimension, number> = (() => {
 /* ------------------------------------------------------------------ */
 
 export default function Radar() {
+  const content = useSiteContent();
   const { isAuthenticated } = useAuth();
   const [scope, setScope] = useState<Scope>("all");
   const [kindFilter, setKindFilter] = useState<KindFilter>("all");
@@ -229,9 +231,9 @@ export default function Radar() {
   return (
     <PageShell>
       <PageIntro
-        eyebrow="Live monitoring · Simulated desk"
-        title="Policy Radar"
-        lede="A rolling monitor over the Lab's records: five participation dimensions, per-country baselines, and a live signal stream of framework, consultation and representation movements. The monitor advances every 12 seconds while this page is visible."
+        eyebrow={content["intro.radar.eyebrow"] ?? "Live monitoring · Simulated desk"}
+        title={content["intro.radar.title"]}
+        lede={content["intro.radar.lede"]}
         accent="violet"
       />
 

@@ -20,7 +20,7 @@ import { Button } from "@/components/ui/button";
 import { AfricaMap } from "@/components/map/PolicyMap";
 import { Wordmark } from "@/components/SiteChrome";
 import { useAuth } from "@/hooks/use-auth";
-import { useIsAdmin } from "@/lib/cms";
+import { useIsAdmin, useSiteContent } from "@/lib/cms";
 import { COVERAGE, RECORD_BY_ID, type CountryRecord } from "@/lib/mapData";
 import { fadeUp } from "@/lib/motion";
 
@@ -60,6 +60,7 @@ export default function Dashboard() {
   const { user, signOut } = useAuth();
   const isAdmin = useIsAdmin();
   const isAuthenticated = Boolean(user);
+  const content = useSiteContent();
 
   // Server-persisted watchlist (Convex). Rows: { _id, userId, countryId }.
   const watchRows = useQuery(api.watchlist.list, {});
@@ -145,12 +146,12 @@ export default function Dashboard() {
         {/* Greeting */}
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="eyebrow text-violet">Briefing room</p>
+            <p className="eyebrow text-violet">{content["intro.dashboard.title"]}</p>
             <h1 className="mt-2 font-serif-display text-3xl leading-tight tracking-tight sm:text-4xl">
-              Good to see you, {firstName}.
+              {content["dash.greeting"]}, {firstName}.
             </h1>
             <p className="mt-2 text-sm text-muted-foreground">
-              Your watchlist, the cycle's record changes, and where to dig next.
+              {content["dash.sub"]}
             </p>
           </div>
           <dl className="flex gap-8">
