@@ -36,7 +36,15 @@ export const snapshot = query({
       theme: theme[0] ?? null,
       entries: entriesByCollection as Record<
         string,
-        Array<{ _id: string; title: string; meta?: string; body?: string; href?: string; order: number }>
+        Array<{
+          _id: string;
+          title: string;
+          kind?: string;
+          meta?: string;
+          body?: string;
+          href?: string;
+          order: number;
+        }>
       >,
     };
   },
@@ -82,6 +90,7 @@ export const saveEntry = mutation({
     id: v.optional(v.id("cmsEntries")),
     collection: v.string(),
     title: v.string(),
+    kind: v.optional(v.string()),
     meta: v.optional(v.string()),
     body: v.optional(v.string()),
     href: v.optional(v.string()),

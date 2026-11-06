@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { Link } from "react-router";
 import { motion } from "framer-motion";
 import {
@@ -17,10 +18,11 @@ import { AfricaMap, WorldMap } from "@/components/map/PolicyMap";
 import { LiveSignalStrip } from "@/components/LiveSignals";
 import { RECORD_BY_ID, WORLD_PINS, COVERAGE } from "@/lib/mapData";
 import { RADAR_DIMENSIONS, TRACKED_RADAR } from "@/lib/radar";
-import { useSiteContent } from "@/lib/cms";
+import { useCmsEntries, useSiteContent } from "@/lib/cms";
 import { EASE, fadeUp, stagger, staggerItem } from "@/lib/motion";
 
 const FEATURED_IDS = ["ke", "ng", "za", "gh", "ug", "rw", "de", "br", "in"];
+const RUNG_TONES = ["border-t-sage", "border-t-violet", "border-t-violet-soft", "border-t-forest"];
 const TRACKER_STATUS_STYLES: Record<string, string> = {
   Implemented: "bg-forest/10 text-forest ring-forest/20",
   Adopted: "bg-sage/10 text-forest ring-sage/25",
@@ -52,9 +54,52 @@ const DEFAULT_PAPERS = [
   },
 ];
 
+interface PaperCard {
+  id: string;
+  kind: string;
+  title: string;
+  meta: string;
+  href?: string;
+  icon: typeof ScrollText;
+}
+
 export default function Landing() {
   const c = useSiteContent();
   const featured = FEATURED_IDS.map((id) => RECORD_BY_ID.get(id)).filter(Boolean);
+
+  // Studio lists are the source of truth once the editor adds anything;
+  // until then the in-code copy above renders unchanged.
+  const cmsPapers = useCmsEntries("papers");
+  const cmsRungs = useCmsEntries("rungs");
+
+  const papers = useMemo<PaperCard[]>(() => {
+    if (cmsPapers.length === 0) return DEFAULT_PAPERS;
+    return cmsPapers.map((p, i) => ({
+      id: p.id,
+      kind: p.kind?.trim() || "Lab publication",
+      title: p.title,
+      meta: p.meta?.trim() || "Lab · Research",
+      href: p.href,
+      icon: DEFAULT_PAPERS[i % DEFAULT_PAPERS.length].icon,
+    }));
+  }, [cmsPapers]);
+
+  const rungs = useMemo(() => {
+    if (cmsRungs.length > 0) {
+      return cmsRungs.map((r, i) => ({
+        rung: `Rung ${i + 1}`,
+        title: r.title,
+        body: r.body ?? "",
+        tone: RUNG_TONES[i % RUNG_TONES.length],
+      }));
+    }
+    return [
+      { rung: "Rung 1", title: c["rung1.title"], body: c["rung1.body"], tone: RUNG_TONES[0] },
+      { rung: "Rung 2", title: c["rung2.title"], body: c["rung2.body"], tone: RUNG_TONES[1] },
+      { rung: "Rung 3", title: c["rung3.title"], body: c["rung3.body"], tone: RUNG_TONES[2] },
+      { rung: "Rung 4", title: c["rung4.title"], body: c["rung4.body"], tone: RUNG_TONES[3] },
+    ];
+  }, [cmsRungs, c]);
 
   return (
     <PageShell>
@@ -366,12 +411,7 @@ export default function Landing() {
           viewport={{ once: true, margin: "-60px" }}
           className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
         >
-          {[
-            { rung: "Rung 1", title: c["rung1.title"], body: c["rung1.body"], tone: "border-t-sage" },
-            { rung: "Rung 2", title: c["rung2.title"], body: c["rung2.body"], tone: "border-t-violet" },
-            { rung: "Rung 3", title: c["rung3.title"], body: c["rung3.body"], tone: "border-t-violet-soft" },
-            { rung: "Rung 4", title: c["rung4.title"], body: c["rung4.body"], tone: "border-t-forest" },
-          ].map((r) => (
+          {rungs.map((r) => (
             <motion.div
               key={r.rung}
               variants={staggerItem}
@@ -477,27 +517,44 @@ export default function Landing() {
         </motion.div>
 
         <div className="mt-10 grid gap-5 md:grid-cols-3">
-          {DEFAULT_PAPERS.map((p, i) => (
-            <motion.div
-              key={p.title}
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-60px" }}
-              transition={{ duration: 0.5, delay: i * 0.08, ease: EASE }}
-            >
-              <Link
-                to="/research"
-                className="thin-frame group flex h-full flex-col rounded-xl bg-card p-6 transition-all hover:-translate-y-0.5 hover:shadow-[0_16px_40px_-24px_rgba(11,11,14,0.5)]"
-              >
+          {papers.map((p, i) => {
+            const cardClass =
+              "thin-frame group flex h-full flex-col rounded-xl bg-card p-6 transition-all hover:-translate-y-0.5 hover:shadow-[0_16px_40px_-24px_rgba(11,11,14,0.5)]";
+            const card = (
+              <>
                 <div className="flex items-center justify-between">
                   <p className="eyebrow text-violet-soft">{p.kind}</p>
                   <p.icon className="size-4 text-muted-foreground transition-colors group-hover:text-violet" />
                 </div>
                 <p className="mt-4 font-serif-display text-xl leading-snug">{p.title}</p>
                 <p className="num mt-3 text-[11px] text-muted-foreground">{p.meta}</p>
-              </Link>
-            </motion.div>
-          ))}
+              </>
+            );
+            return (
+              <motion.div
+                key={p.id}
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-60px" }}
+                transition={{ duration: 0.5, delay: i * 0.08, ease: EASE }}
+              >
+                {p.href ? (
+                  <a
+                    href={p.href}
+                    target={p.href.startsWith("http") ? "_blank" : undefined}
+                    rel="noreferrer"
+                    className={cardClass}
+                  >
+                    {card}
+                  </a>
+                ) : (
+                  <Link to="/research" className={cardClass}>
+                    {card}
+                  </Link>
+                )}
+              </motion.div>
+            );
+          })}
         </div>
       </section>
 

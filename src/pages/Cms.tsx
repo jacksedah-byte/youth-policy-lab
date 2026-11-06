@@ -399,6 +399,7 @@ function GroupEditor({
 interface EntryRow {
   _id: string;
   title: string;
+  kind?: string;
   meta?: string;
   body?: string;
   href?: string;
@@ -409,7 +410,14 @@ function EntriesEditor({ collection }: { collection: "papers" | "rungs" }) {
   const snapshot = useQuery(api.cms.snapshot, {});
   const save = useMutation(api.cms.saveEntry);
   const remove = useMutation(api.cms.deleteEntry);
-  const [draft, setDraft] = useState({ title: "", meta: "", href: "" });
+  const [draft, setDraft] = useState<{
+    id: string | null;
+    title: string;
+    kind: string;
+    meta: string;
+    body: string;
+    href: string;
+  }>({ id: null, title: "", kind: "", meta: "", body: "", href: "" });
 
   const rows: EntryRow[] = useMemo(
     () => (snapshot?.entries?.[collection] as EntryRow[] | undefined) ?? [],
@@ -417,7 +425,9 @@ function EntriesEditor({ collection }: { collection: "papers" | "rungs" }) {
   );
 
   const label = collection === "papers" ? "Research papers" : "Participation rungs";
+  const usesKind = collection === "papers";
   const usesMeta = collection === "papers";
+  const usesBody = collection === "rungs";
 
   const add = async () => {
     if (!draft.title.trim()) {
@@ -426,14 +436,19 @@ function EntriesEditor({ collection }: { collection: "papers" | "rungs" }) {
     }
     try {
       await save({
+        id: draft.id ? (draft.id as Id<"cmsEntries">) : undefined,
         collection,
         title: draft.title.trim(),
+        kind: usesKind ? draft.kind.trim() || undefined : undefined,
         meta: usesMeta ? draft.meta.trim() || undefined : undefined,
+        body: usesBody ? draft.body.trim() || undefined : undefined,
         href: draft.href.trim() || undefined,
-        order: rows.length,
+        order: draft.id
+          ? (rows.find((r) => r._id === draft.id)?.order ?? rows.length)
+          : rows.length,
       });
-      setDraft({ title: "", meta: "", href: "" });
-      toast.success("Entry added");
+      setDraft({ id: null, title: "", kind: "", meta: "", body: "", href: "" });
+      toast.success(draft.id ? "Entry updated" : "Entry added");
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Could not add entry");
     }
@@ -462,8 +477,28 @@ function EntriesEditor({ collection }: { collection: "papers" | "rungs" }) {
               <span className="num text-[10px] text-muted-foreground">{i + 1}</span>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium">{r.title}</p>
-                {r.meta && <p className="num truncate text-[11px] text-muted-foreground">{r.meta}</p>}
+                <p className="num truncate text-[11px] text-muted-foreground">
+                  {[r.kind, r.meta].filter(Boolean).join(" · ") || r.body || ""}
+                </p>
               </div>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="text-muted-foreground hover:text-foreground"
+                onClick={() =>
+                  setDraft({
+                    id: r._id,
+                    title: r.title,
+                    kind: r.kind ?? "",
+                    meta: r.meta ?? "",
+                    body: r.body ?? "",
+                    href: r.href ?? "",
+                  })
+                }
+                aria-label={`Edit ${r.title}`}
+              >
+                <PenLine className="size-4" />
+              </Button>
               <Button
                 variant="ghost"
                 size="icon"
@@ -485,12 +520,29 @@ function EntriesEditor({ collection }: { collection: "papers" | "rungs" }) {
           onChange={(e) => setDraft((d) => ({ ...d, title: e.target.value }))}
           className="bg-card"
         />
+        {usesKind && (
+          <Input
+            placeholder="Kind (e.g. Working paper, Methods brief)"
+            value={draft.kind}
+            onChange={(e) => setDraft((d) => ({ ...d, kind: e.target.value }))}
+            className="bg-card"
+          />
+        )}
         {usesMeta && (
           <Input
-            placeholder="Meta line (pages · date)"
+            placeholder="Meta line (countries · pages)"
             value={draft.meta}
             onChange={(e) => setDraft((d) => ({ ...d, meta: e.target.value }))}
             className="bg-card"
+          />
+        )}
+        {usesBody && (
+          <Textarea
+            rows={3}
+            placeholder="Body — the text shown on the card"
+            value={draft.body}
+            onChange={(e) => setDraft((d) => ({ ...d, body: e.target.value }))}
+            className="resize-y bg-card"
           />
         )}
         <Input
@@ -499,10 +551,22 @@ function EntriesEditor({ collection }: { collection: "papers" | "rungs" }) {
           onChange={(e) => setDraft((d) => ({ ...d, href: e.target.value }))}
           className="bg-card"
         />
-        <Button onClick={add} className="w-fit bg-violet text-paper hover:bg-violet-soft">
-          <Plus className="size-4" />
-          Add entry
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button onClick={add} className="w-fit bg-violet text-paper hover:bg-violet-soft">
+            {draft.id ? <Save className="size-4" /> : <Plus className="size-4" />}
+            {draft.id ? "Save changes" : "Add entry"}
+          </Button>
+          {draft.id && (
+            <Button
+              variant="outline"
+              onClick={() =>
+                setDraft({ id: null, title: "", kind: "", meta: "", body: "", href: "" })
+              }
+            >
+              Cancel
+            </Button>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -1728,14 +1792,16 @@ export default function Cms() {
             <section className="thin-frame rounded-xl bg-card p-6">
               <h2 className="font-serif-display text-xl">Research papers</h2>
               <p className="mt-1 mb-4 text-sm text-muted-foreground">
-                Shown on the landing page's research cards.
+                These entries feed the research cards on the landing page — add, edit or remove
+                one and the public cards update immediately. Empty means the built-in copy shows.
               </p>
               <EntriesEditor collection="papers" />
             </section>
             <section className="thin-frame rounded-xl bg-card p-6">
               <h2 className="font-serif-display text-xl">Participation rungs</h2>
               <p className="mt-1 mb-4 text-sm text-muted-foreground">
-                The four-rung ladder on the landing page.
+                These entries replace the participation ladder copy on the landing page, in order.
+                Empty means the built-in rungs show.
               </p>
               <EntriesEditor collection="rungs" />
             </section>

@@ -70,6 +70,7 @@ const schema = defineSchema(
     cmsEntries: defineTable({
       collection: v.string(), // "papers" | "rungs"
       title: v.string(),
+      kind: v.optional(v.string()), // papers: "Working paper", "Methods brief"…
       meta: v.optional(v.string()),
       body: v.optional(v.string()),
       href: v.optional(v.string()),

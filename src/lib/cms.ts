@@ -346,6 +346,38 @@ export function useSiteEntries<T extends { id: string; title: string; meta?: str
   }, [snapshot, collection, fallback]);
 }
 
+export interface CmsEntry {
+  id: string;
+  title: string;
+  kind?: string;
+  meta?: string;
+  body?: string;
+  href?: string;
+  order: number;
+}
+
+/**
+ * Ordered entries for a studio collection ("papers", "rungs"). Empty array
+ * means nothing is stored yet — callers fall back to their in-code copy.
+ * Reactive: whatever the studio saves renders on the public site at once.
+ */
+export function useCmsEntries(collection: string): CmsEntry[] {
+  const snapshot = useQuery(api.cms.snapshot, {});
+  return useMemo(() => {
+    const rows = snapshot?.entries?.[collection];
+    if (!rows) return [];
+    return rows.map((r) => ({
+      id: r._id,
+      title: r.title,
+      kind: r.kind ?? undefined,
+      meta: r.meta ?? undefined,
+      body: r.body ?? undefined,
+      href: r.href ?? undefined,
+      order: r.order,
+    }));
+  }, [snapshot, collection]);
+}
+
 /** True when the signed-in user is on the hardcoded allowlist. */
 export function useIsAdmin(): boolean {
   const { user, isLoading } = useAuth();
