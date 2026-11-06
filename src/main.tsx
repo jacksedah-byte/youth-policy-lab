@@ -8,7 +8,9 @@ import React, { StrictMode, useEffect, lazy, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Route, Routes, useLocation } from "react-router";
 import { useAssetsApplier, useThemeApplier } from "@/lib/cms";
+import { useRouteMeta } from "@/lib/use-route-meta";
 import { LiveMonitor } from "@/components/LiveSignals";
+import { GlobalSearch } from "@/components/GlobalSearch";
 import { motion } from "framer-motion";
 import { EASE } from "@/lib/motion";
 import "./index.css";
@@ -34,6 +36,7 @@ const Timeline = lazy(() => import("./pages/Timeline.tsx"));
 const Methodology = lazy(() => import("./pages/Methodology.tsx"));
 const Glossary = lazy(() => import("./pages/Glossary.tsx"));
 const DynamicPage = lazy(() => import("./pages/DynamicPage.tsx"));
+const Briefing = lazy(() => import("./pages/Briefing.tsx"));
 
 // Simple loading fallback for route transitions — on-brand, motion-backed.
 function RouteLoading() {
@@ -60,6 +63,7 @@ function RouteLoading() {
 function ThemeBridge() {
   useThemeApplier();
   useAssetsApplier();
+  useRouteMeta();
   return null;
 }
 
@@ -157,6 +161,7 @@ createRoot(document.getElementById("root")!).render(
         <BrowserRouter>
           <ThemeBridge />
           <LiveMonitor />
+          <GlobalSearch />
           <RouteSyncer />
           <Suspense fallback={<RouteLoading />}>
             <Routes>
@@ -181,6 +186,17 @@ createRoot(document.getElementById("root")!).render(
                 element={
                   <RequireAuth>
                     <Dashboard />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="/briefing"
+                element={
+                  <RequireAuth
+                    title="The briefing builder is private"
+                    description="Sign in to generate a briefing from your watchlist and notes."
+                  >
+                    <Briefing />
                   </RequireAuth>
                 }
               />

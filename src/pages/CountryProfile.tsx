@@ -6,18 +6,28 @@ import {
   ArrowUpRight,
   CalendarDays,
   Database,
+  Download,
   FileText,
   NotebookPen,
+  Quote,
   Send,
   Trash2,
   TrendingUp,
 } from "lucide-react";
+import { toast } from "sonner";
 import { api } from "@/convex/_generated/api";
 import { PageShell } from "@/components/SiteChrome";
 import { useSiteContent } from "@/lib/cms";
 import { AfricaMap } from "@/components/map/PolicyMap";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { citationFor, downloadFile, recordCsv, recordJson } from "@/lib/exporters";
 import { useAuth } from "@/hooks/use-auth";
 import { RECORD_BY_ID } from "@/lib/mapData";
 import {
@@ -106,6 +116,25 @@ export default function CountryProfile() {
     }
   };
 
+  const handleCite = async () => {
+    try {
+      await navigator.clipboard.writeText(citationFor(rec));
+      toast.success("Citation copied");
+    } catch {
+      toast.error("Could not copy — the record link is in the address bar");
+    }
+  };
+
+  const handleExport = (format: "json" | "csv") => {
+    const base = `ypg-${rec.id}-record`;
+    if (format === "json") {
+      downloadFile(`${base}.json`, recordJson(rec), "application/json");
+    } else {
+      downloadFile(`${base}.csv`, recordCsv(rec), "text/csv;charset=utf-8");
+    }
+    toast.success(`Downloaded ${format.toUpperCase()}`);
+  };
+
   return (
     <PageShell>
       {/* Record header */}
@@ -130,7 +159,7 @@ export default function CountryProfile() {
                 {rec.policyName ?? "Record under verification — no framework name verified yet."}
               </p>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2">
               <span
                 className={`rounded-full px-3 py-1.5 text-xs font-semibold ${
                   rec.policyStatus
@@ -140,6 +169,35 @@ export default function CountryProfile() {
               >
                 {rec.policyStatus ?? (unavailable ? "Data unavailable" : "Partial record")}
               </span>
+              <Button
+                variant="outline"
+                size="sm"
+                className="border-paper/30 bg-transparent text-paper hover:bg-paper/10 hover:text-paper"
+                onClick={() => void handleCite()}
+              >
+                <Quote className="size-3.5" />
+                Cite
+              </Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="border-paper/30 bg-transparent text-paper hover:bg-paper/10 hover:text-paper"
+                  >
+                    <Download className="size-3.5" />
+                    Export
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-52">
+                  <DropdownMenuItem onClick={() => handleExport("json")}>
+                    JSON — full record
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => handleExport("csv")}>
+                    CSV — one spreadsheet row
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
               {isAuthenticated ? (
                 <Button
                   variant="outline"

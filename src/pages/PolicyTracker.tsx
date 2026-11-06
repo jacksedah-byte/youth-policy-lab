@@ -1,10 +1,12 @@
 import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router";
-import { Search } from "lucide-react";
+import { Download, Search } from "lucide-react";
 import { useSiteContent } from "@/lib/cms";
 import { PageShell, PageIntro } from "@/components/SiteChrome";
 import { LiveSignalStrip } from "@/components/LiveSignals";
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { downloadFile, toCsv } from "@/lib/exporters";
 import {
   ALL_COUNTRY_RECORDS,
   type CountryRecord,
@@ -80,6 +82,26 @@ export default function PolicyTracker() {
     return m;
   }, []);
 
+  const exportCsv = () => {
+    if (rows.length === 0) return;
+    const csv = toCsv(
+      rows.map((r) => ({
+        Country: r.name,
+        ISO: r.id,
+        Region: r.region,
+        Subregion: r.subRegion ?? "",
+        Framework: r.policyName ?? "",
+        Stage: r.policyStatus ?? "Partial record",
+        Institution: r.institution ?? "",
+        Quality: r.quality ?? "",
+        Availability: r.availability,
+        "Last updated": r.lastUpdated ?? "",
+      })),
+    );
+    const suffix = statusParam ? `-${statusParam.toLowerCase().replace(/\s+/g, "-")}` : "";
+    downloadFile(`ypg-policy-tracker${suffix}.csv`, csv, "text/csv;charset=utf-8");
+  };
+
   return (
     <PageShell>
       <PageIntro
@@ -136,14 +158,25 @@ export default function PolicyTracker() {
             record{rows.length === 1 ? "" : "s"}
             {statusParam ? ` · filtered to “${statusParam}”` : ""}
           </p>
-          <div className="relative">
-            <Search className="absolute top-2.5 left-3 size-4 text-muted-foreground" />
-            <Input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Filter by country, framework, institution…"
-              className="w-72 pl-9"
-            />
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="relative">
+              <Search className="absolute top-2.5 left-3 size-4 text-muted-foreground" />
+              <Input
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Filter by country, framework, institution…"
+                className="w-72 pl-9"
+              />
+            </div>
+            <Button
+              variant="outline"
+              onClick={exportCsv}
+              disabled={rows.length === 0}
+              title="Download the filtered ledger as CSV"
+            >
+              <Download className="size-4" />
+              Export CSV
+            </Button>
           </div>
         </div>
 

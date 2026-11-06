@@ -3,6 +3,7 @@ import { Link, NavLink, useLocation, useNavigate } from "react-router";
 import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion";
 import {
   ChevronDown,
+  FileText,
   LayoutDashboard,
   LogIn,
   LogOut,
@@ -24,6 +25,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useAuth } from "@/hooks/use-auth";
+import { openGlobalSearch } from "@/lib/search-events";
 import { useIsAdmin, useSiteAssets, useSiteContent } from "@/lib/cms";
 import { EASE } from "@/lib/motion";
 import { cn } from "@/lib/utils";
@@ -236,7 +238,11 @@ export function SiteHeader() {
           <button
             type="button"
             aria-label={content["nav.searchAria"]}
-            onClick={() => navigate("/observatory")}
+            title="Search the Lab (⌘K)"
+            onClick={() => {
+              setOpen(false);
+              openGlobalSearch();
+            }}
             className="hidden size-9 items-center justify-center rounded-md border border-white/15 text-paper/70 transition-colors hover:border-violet-soft/60 hover:text-paper md:inline-flex"
           >
             <Search className="size-4" />
@@ -284,6 +290,15 @@ export function SiteHeader() {
                   >
                     <LayoutDashboard className="size-4" />
                     {content["nav.briefingRoom"]}
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link
+                    to="/briefing"
+                    className="flex cursor-pointer items-center gap-2 focus:bg-white/5"
+                  >
+                    <FileText className="size-4" />
+                    Generate briefing
                   </Link>
                 </DropdownMenuItem>
                 {isAdmin && (
@@ -410,6 +425,17 @@ export function SiteHeader() {
                   {p.navLabel || p.title}
                 </NavLink>
               ))}
+              <button
+                type="button"
+                onClick={() => {
+                  setOpen(false);
+                  openGlobalSearch();
+                }}
+                className="mt-2 flex items-center gap-2 rounded-md border border-white/10 px-3 py-2.5 text-sm text-paper/60 transition-colors hover:bg-white/5 hover:text-paper"
+              >
+                <Search className="size-4" />
+                {content["nav.searchAria"]}
+              </button>
               <div className="mt-2 grid grid-cols-2 gap-2">
                 <Button
                   asChild

@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router";
 import { Search } from "lucide-react";
 import { useSiteContent } from "@/lib/cms";
 import { PageShell, PageIntro } from "@/components/SiteChrome";
@@ -18,7 +19,14 @@ const CATEGORY_ACCENT: Record<string, string> = {
 export default function Glossary() {
   const content = useSiteContent();
   const [category, setCategory] = useState<(typeof CATEGORIES)[number]>("All");
-  const [query, setQuery] = useState("");
+  const [searchParams] = useSearchParams();
+  const [query, setQuery] = useState(searchParams.get("q") ?? "");
+
+  // Search results (and the command palette) can deep-link a single term.
+  useEffect(() => {
+    const q = searchParams.get("q");
+    if (q !== null) setQuery(q);
+  }, [searchParams]);
 
   const entries = useMemo(() => {
     const q = query.trim().toLowerCase();

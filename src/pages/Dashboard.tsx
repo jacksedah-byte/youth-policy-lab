@@ -9,10 +9,12 @@ import {
   BookOpen,
   Compass,
   FileCheck2,
+  FileText,
   Globe2,
   PenSquare,
   Plus,
   ScrollText,
+  Search,
   X,
 } from "lucide-react";
 import { api } from "@/convex/_generated/api";
@@ -23,6 +25,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { useIsAdmin, useSiteContent } from "@/lib/cms";
 import { COVERAGE, RECORD_BY_ID, type CountryRecord } from "@/lib/mapData";
 import { fadeUp } from "@/lib/motion";
+import { openGlobalSearch } from "@/lib/search-events";
 
 const FEATURED_IDS = ["ke", "ng", "za", "gh", "ug", "rw", "de", "br", "in"];
 const STATUS_CHIP: Record<string, string> = {
@@ -114,6 +117,15 @@ export default function Dashboard() {
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <Wordmark light />
           <div className="flex items-center gap-3">
+            <Button
+              variant="ghost"
+              className="text-paper/70 hover:bg-white/5 hover:text-paper"
+              onClick={openGlobalSearch}
+              title="Search the Lab (⌘K)"
+            >
+              <Search className="size-4" />
+              <span className="hidden sm:inline">Search</span>
+            </Button>
             <Button asChild variant="ghost" className="text-paper/70 hover:bg-white/5 hover:text-paper">
               <Link to="/observatory">Public observatory</Link>
             </Button>
@@ -177,9 +189,17 @@ export default function Dashboard() {
                   Country records you follow — saved to your account.
                 </p>
               </div>
-              <span className="num text-xs text-muted-foreground">
-                {watchRows === undefined ? "…" : `${watchIds.length} tracked`}
-              </span>
+              <div className="flex items-center gap-3">
+                <span className="num text-xs text-muted-foreground">
+                  {watchRows === undefined ? "…" : `${watchIds.length} tracked`}
+                </span>
+                <Button asChild size="sm" variant="outline" className="h-8">
+                  <Link to="/briefing">
+                    <FileText className="size-3.5" />
+                    Briefing
+                  </Link>
+                </Button>
+              </div>
             </div>
 
             {watchRows === undefined ? (
