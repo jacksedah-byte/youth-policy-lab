@@ -76,6 +76,45 @@ const schema = defineSchema(
       order: v.number(),
     }).index("by_collection", ["collection"]),
 
+    // CMS media library — real uploaded files (images, PDFs) held in Convex
+    // file storage. `url` is cached from storage so the editor and the public
+    // site can render without a second round-trip.
+    cmsFiles: defineTable({
+      name: v.string(),
+      storageId: v.id("_storage"),
+      contentType: v.string(),
+      size: v.number(),
+      url: v.optional(v.string()),
+      uploadedAt: v.number(),
+    }).index("by_uploaded", ["uploadedAt"]),
+
+    // CMS pages — whole pages built in the studio (with tabs + sections) and
+    // stored in the database, so nav and page content are data, not code.
+    cmsPages: defineTable({
+      slug: v.string(), // url segment, rendered at /p/:slug
+      title: v.string(),
+      navLabel: v.optional(v.string()), // shorter label for the header tab
+      eyebrow: v.optional(v.string()),
+      lede: v.optional(v.string()),
+      group: v.string(), // "main" | "resources" | "hidden" — where the tab lives
+      order: v.number(),
+      published: v.boolean(),
+      sections: v.array(
+        v.object({
+          id: v.string(),
+          type: v.string(), // "text" | "image" | "split" | "quote" | "list"
+          eyebrow: v.optional(v.string()),
+          heading: v.optional(v.string()),
+          body: v.optional(v.string()),
+          imageUrl: v.optional(v.string()),
+          items: v.optional(v.array(v.string())),
+        }),
+      ),
+      updatedAt: v.number(),
+    })
+      .index("by_slug", ["slug"])
+      .index("by_order", ["order"]),
+
     signals: defineTable({
       countryId: v.string(), // lowercase ISO-2, matches src/lib/mapData.ts
       kind: v.string(), // SignalKind — see src/lib/radar.ts

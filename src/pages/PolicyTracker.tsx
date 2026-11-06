@@ -3,6 +3,7 @@ import { Link, useSearchParams } from "react-router";
 import { Search } from "lucide-react";
 import { useSiteContent } from "@/lib/cms";
 import { PageShell, PageIntro } from "@/components/SiteChrome";
+import { LiveSignalStrip } from "@/components/LiveSignals";
 import { Input } from "@/components/ui/input";
 import {
   ALL_COUNTRY_RECORDS,
@@ -89,6 +90,8 @@ export default function PolicyTracker() {
       />
 
       <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+        <LiveSignalStrip className="mb-6" />
+
         {/* Cycle strip */}
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {STATUS_ORDER.map((s, i) => {

@@ -14,6 +14,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { PageShell } from "@/components/SiteChrome";
 import { AfricaMap, WorldMap } from "@/components/map/PolicyMap";
+import { LiveSignalStrip } from "@/components/LiveSignals";
 import { RECORD_BY_ID, WORLD_PINS, COVERAGE } from "@/lib/mapData";
 import { RADAR_DIMENSIONS, TRACKED_RADAR } from "@/lib/radar";
 import { useSiteContent } from "@/lib/cms";
@@ -532,7 +533,9 @@ export default function Landing() {
             </Button>
           </motion.div>
 
-          <div className="mt-10 grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
+          <LiveSignalStrip tone="dark" className="mt-8" />
+
+          <div className="mt-6 grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
             {/* Radar sweep visual */}
             <motion.div
               {...fadeUp}

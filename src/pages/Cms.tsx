@@ -1,7 +1,13 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { toast } from "sonner";
 import {
+  ArrowDown,
+  ArrowUp,
+  Copy,
+  Eye,
+  EyeOff,
+  FolderOpen,
   Loader2,
   Lock,
   Palette,
@@ -12,6 +18,7 @@ import {
   Sparkles,
   Trash2,
   Type,
+  Upload,
   Layers,
   FileText,
   Rocket,
@@ -20,6 +27,7 @@ import {
   LayoutTemplate,
   Info,
 } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import { Button } from "@/components/ui/button";
@@ -507,22 +515,24 @@ function EntriesEditor({ collection }: { collection: "papers" | "rungs" }) {
 function AssetsEditor({
   assets,
   onChange,
+  onUpload,
 }: {
   assets: Record<string, string>;
   onChange: (key: string, value: string) => void;
+  onUpload: (key: string, url: string) => void | Promise<void>;
 }) {
   const fields: { key: string; label: string; hint: string; multiline?: boolean }[] = [
     {
       key: "assets.logoUrl",
-      label: "Logo image URL",
+      label: "Logo image",
       hint:
-        "Paste an image URL or a /path to a bundled file. Leave empty to use the built-in wordmark glyph. Shown in the header, footer and sign-in page.",
+        "Upload a logo from your device (or paste a URL). Leave empty to use the built-in wordmark glyph. Shown in the header, footer and sign-in page. PNG or SVG with a transparent background works best.",
     },
     {
       key: "assets.faviconUrl",
-      label: "Favicon (web icon) URL",
+      label: "Favicon (web icon)",
       hint:
-        "The icon browsers show on the tab and in bookmarks. Default: /logo.svg. SVG or PNG URLs both work.",
+        "Upload the icon browsers show on the tab and in bookmarks (or paste a URL). Default: /logo.svg. Square SVG or PNG works best.",
     },
     {
       key: "assets.siteTitle",
@@ -559,30 +569,801 @@ function AssetsEditor({
           </div>
         </div>
       </div>
-      {fields.map((f) => (
-        <div key={f.key} className="grid gap-1.5">
-          <label htmlFor={`a-${f.key}`} className="text-[13px] font-medium text-foreground">
-            {f.label}
-          </label>
-          {f.multiline ? (
+      {fields.map((f) => {
+        const isImageField = f.key === "assets.logoUrl" || f.key === "assets.faviconUrl";
+        return (
+          <div key={f.key} className="grid gap-1.5">
+            <label htmlFor={`a-${f.key}`} className="text-[13px] font-medium text-foreground">
+              {f.label}
+            </label>
+            {isImageField ? (
+              <UploadField
+                value={assets[f.key] ?? ""}
+                onChange={(url) => onChange(f.key, url)}
+                onUploaded={(url) => onUpload(f.key, url)}
+                placeholder="Upload an image or paste its URL"
+              />
+            ) : f.multiline ? (
+              <Textarea
+                id={`a-${f.key}`}
+                rows={2}
+                value={assets[f.key] ?? ""}
+                onChange={(e) => onChange(f.key, e.target.value)}
+                className="resize-y bg-card"
+              />
+            ) : (
+              <Input
+                id={`a-${f.key}`}
+                value={assets[f.key] ?? ""}
+                onChange={(e) => onChange(f.key, e.target.value)}
+                className="bg-card"
+              />
+            )}
+            <p className="text-[11px] leading-relaxed text-muted-foreground">{f.hint}</p>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Uploads — files are POSTed straight to Convex storage, then          */
+/* registered in the media library so the URL can be reused anywhere.   */
+/* ------------------------------------------------------------------ */
+
+function useUploader() {
+  const generateUploadUrl = useMutation(api.cms.generateUploadUrl);
+  const saveFile = useMutation(api.cms.saveFile);
+  const [uploading, setUploading] = useState(false);
+
+  const upload = async (file: File): Promise<string> => {
+    setUploading(true);
+    try {
+      const postUrl = await generateUploadUrl({});
+      const res = await fetch(postUrl, {
+        method: "POST",
+        headers: { "Content-Type": file.type || "application/octet-stream" },
+        body: file,
+      });
+      if (!res.ok) throw new Error(`Upload failed (${res.status})`);
+      const { storageId } = (await res.json()) as { storageId: Id<"_storage"> };
+      const saved = await saveFile({
+        storageId,
+        name: file.name,
+        contentType: file.type || "application/octet-stream",
+        size: file.size,
+      });
+      return saved.url;
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  return { upload, uploading };
+}
+
+const IMAGE_RE = /\.(png|jpe?g|webp|gif|svg|avif)(\?|$)/i;
+
+function isImageUrl(url: string, contentType?: string): boolean {
+  if (contentType) return contentType.startsWith("image/");
+  return IMAGE_RE.test(url);
+}
+
+/** URL input with an upload button, optional image preview and a picker. */
+function UploadField({
+  value,
+  onChange,
+  onUploaded,
+  placeholder = "Paste a URL or upload a file",
+  preview = true,
+}: {
+  value: string;
+  onChange: (url: string) => void;
+  onUploaded?: (url: string) => void | Promise<void>;
+  placeholder?: string;
+  preview?: boolean;
+}) {
+  const { upload, uploading } = useUploader();
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  const handleFile = async (file: File | undefined) => {
+    if (!file) return;
+    try {
+      const url = await upload(file);
+      onChange(url);
+      await onUploaded?.(url);
+      toast.success(`${file.name} uploaded`);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Upload failed");
+    }
+  };
+
+  return (
+    <div className="grid gap-2">
+      <div className="flex gap-2">
+        <Input
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={placeholder}
+          className="bg-card"
+        />
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => fileRef.current?.click()}
+          disabled={uploading}
+          className="shrink-0"
+        >
+          {uploading ? <Loader2 className="size-4 animate-spin" /> : <Upload className="size-4" />}
+          <span className="hidden sm:inline">{uploading ? "Uploading" : "Upload"}</span>
+        </Button>
+        <input
+          ref={fileRef}
+          type="file"
+          accept="image/*"
+          className="hidden"
+          onChange={(e) => {
+            void handleFile(e.target.files?.[0]);
+            e.target.value = "";
+          }}
+        />
+      </div>
+      {preview && value && isImageUrl(value) && (
+        <img
+          src={value}
+          alt=""
+          className="h-24 w-full rounded-md border border-border bg-muted/40 object-contain p-2"
+          onError={(e) => {
+            (e.target as HTMLImageElement).style.opacity = "0.25";
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Media library — every uploaded file, ready to reuse                 */
+/* ------------------------------------------------------------------ */
+
+interface MediaRow {
+  _id: string;
+  name: string;
+  url: string;
+  contentType: string;
+  size: number;
+  uploadedAt: number;
+}
+
+function fmtSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+function MediaLibrary() {
+  const files = useQuery(api.cms.files, {});
+  const removeFile = useMutation(api.cms.deleteFile);
+  const { upload, uploading } = useUploader();
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const uploadMany = async (list: FileList | null) => {
+    if (!list || list.length === 0) return;
+    for (const file of Array.from(list)) {
+      try {
+        await upload(file);
+        toast.success(`${file.name} uploaded`);
+      } catch (e) {
+        toast.error(e instanceof Error ? e.message : `Could not upload ${file.name}`);
+      }
+    }
+  };
+
+  const copy = async (url: string) => {
+    try {
+      await navigator.clipboard.writeText(url);
+      toast.success("URL copied");
+    } catch {
+      toast.error("Copy failed — select the URL manually");
+    }
+  };
+
+  const rows = (files ?? []) as MediaRow[];
+
+  return (
+    <div className="grid gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="max-w-xl text-sm text-muted-foreground">
+          Upload photos, logos, icons or documents straight from your device. Everything here is
+          stored in the database and can be dropped into any page section, the logo or the
+          favicon by copying its URL.
+        </p>
+        <Button
+          onClick={() => inputRef.current?.click()}
+          disabled={uploading}
+          className="bg-violet text-paper hover:bg-violet-soft"
+        >
+          {uploading ? <Loader2 className="size-4 animate-spin" /> : <Upload className="size-4" />}
+          Upload files
+        </Button>
+        <input
+          ref={inputRef}
+          type="file"
+          multiple
+          className="hidden"
+          onChange={(e) => {
+            void uploadMany(e.target.files);
+            e.target.value = "";
+          }}
+        />
+      </div>
+
+      {rows.length === 0 ? (
+        <div className="grid place-items-center gap-2 rounded-lg border border-dashed border-border py-14 text-center">
+          <FolderOpen className="size-6 text-muted-foreground" />
+          <p className="text-sm text-muted-foreground">
+            No files yet. Upload a photo to get started.
+          </p>
+        </div>
+      ) : (
+        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {rows.map((f) => (
+            <li key={f._id} className="thin-frame overflow-hidden rounded-lg bg-card">
+              <div className="grid h-32 place-items-center overflow-hidden border-b border-border bg-muted/40">
+                {isImageUrl(f.url, f.contentType) ? (
+                  <img src={f.url} alt={f.name} className="h-full w-full object-cover" />
+                ) : (
+                  <FileText className="size-7 text-muted-foreground" />
+                )}
+              </div>
+              <div className="grid gap-2 p-3">
+                <p className="truncate text-[13px] font-medium" title={f.name}>
+                  {f.name}
+                </p>
+                <p className="num text-[10px] tracking-wide text-muted-foreground uppercase">
+                  {fmtSize(f.size)} · {new Date(f.uploadedAt).toLocaleDateString()}
+                </p>
+                <div className="flex items-center gap-1">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-7 flex-1 text-[11px]"
+                    onClick={() => void copy(f.url)}
+                  >
+                    <Copy className="size-3" />
+                    Copy URL
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="size-7 text-muted-foreground hover:text-destructive"
+                    aria-label={`Delete ${f.name}`}
+                    onClick={() => {
+                      void removeFile({ id: f._id as Id<"cmsFiles"> })
+                        .then(() => toast("File deleted"))
+                        .catch((e) =>
+                          toast.error(e instanceof Error ? e.message : "Could not delete file"),
+                        );
+                    }}
+                  >
+                    <Trash2 className="size-3.5" />
+                  </Button>
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Pages & tabs — build whole pages out of ordered sections            */
+/* ------------------------------------------------------------------ */
+
+interface PageSectionDraft {
+  id: string;
+  type: string;
+  eyebrow?: string;
+  heading?: string;
+  body?: string;
+  imageUrl?: string;
+  items?: string[];
+}
+
+interface PageDraft {
+  _id?: string;
+  slug: string;
+  title: string;
+  navLabel: string;
+  eyebrow: string;
+  lede: string;
+  group: string;
+  order: number;
+  published: boolean;
+  sections: PageSectionDraft[];
+}
+
+const SECTION_TYPES: { id: string; label: string }[] = [
+  { id: "text", label: "Text" },
+  { id: "split", label: "Text + photo" },
+  { id: "image", label: "Photo" },
+  { id: "quote", label: "Pull quote" },
+  { id: "list", label: "List" },
+];
+
+const PAGE_GROUPS: { id: string; label: string; hint: string }[] = [
+  { id: "main", label: "Main nav", hint: "Shown as a tab beside the primary navigation" },
+  { id: "resources", label: "Resources menu", hint: "Inside the Resources dropdown" },
+  { id: "hidden", label: "Not in nav", hint: "Reachable by direct link only" },
+];
+
+const BLANK_PAGE: PageDraft = {
+  slug: "",
+  title: "",
+  navLabel: "",
+  eyebrow: "",
+  lede: "",
+  group: "main",
+  order: 0,
+  published: false,
+  sections: [],
+};
+
+interface PageRow {
+  _id: string;
+  slug: string;
+  title: string;
+  navLabel?: string;
+  eyebrow?: string;
+  lede?: string;
+  group: string;
+  order: number;
+  published: boolean;
+  sections: PageSectionDraft[];
+}
+
+function toDraft(row: PageRow): PageDraft {
+  return {
+    _id: row._id,
+    slug: row.slug,
+    title: row.title,
+    navLabel: row.navLabel ?? "",
+    eyebrow: row.eyebrow ?? "",
+    lede: row.lede ?? "",
+    group: row.group,
+    order: row.order,
+    published: row.published,
+    sections: (row.sections ?? []).map((s) => ({ ...s, items: s.items ? [...s.items] : undefined })),
+  };
+}
+
+function SectionFields({
+  section,
+  onChange,
+}: {
+  section: PageSectionDraft;
+  onChange: (patch: Partial<PageSectionDraft>) => void;
+}) {
+  const type = section.type;
+  const showEyebrow = type !== "image" && type !== "quote";
+  const showBody = type === "text" || type === "split" || type === "quote";
+  const showImage = type === "image" || type === "split";
+
+  return (
+    <div className="grid gap-2.5">
+      {showEyebrow && (
+        <Input
+          placeholder="Eyebrow (e.g. 07 · Policy)"
+          value={section.eyebrow ?? ""}
+          onChange={(e) => onChange({ eyebrow: e.target.value })}
+          className="bg-card"
+        />
+      )}
+      <Input
+        placeholder={type === "image" ? "Caption" : type === "quote" ? "Attribution" : "Heading"}
+        value={section.heading ?? ""}
+        onChange={(e) => onChange({ heading: e.target.value })}
+        className="bg-card"
+      />
+      {showBody && (
+        <Textarea
+          rows={type === "quote" ? 3 : 5}
+          placeholder={
+            type === "quote" ? "Quote text" : "Body copy — leave a blank line between paragraphs"
+          }
+          value={section.body ?? ""}
+          onChange={(e) => onChange({ body: e.target.value })}
+          className="resize-y bg-card"
+        />
+      )}
+      {type === "list" && (
+        <Textarea
+          rows={4}
+          placeholder="One item per line"
+          value={(section.items ?? []).join("\n")}
+          onChange={(e) => onChange({ items: e.target.value.split("\n") })}
+          className="resize-y bg-card"
+        />
+      )}
+      {showImage && (
+        <UploadField
+          value={section.imageUrl ?? ""}
+          onChange={(url) => onChange({ imageUrl: url })}
+          placeholder="Photo URL — upload from your device or paste a link"
+        />
+      )}
+    </div>
+  );
+}
+
+function PagesEditor() {
+  const pages = useQuery(api.cms.allPages, {});
+  const savePage = useMutation(api.cms.savePage);
+  const deletePage = useMutation(api.cms.deletePage);
+  const [draft, setDraft] = useState<PageDraft | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  // Select the first page once the list loads.
+  useEffect(() => {
+    if (draft === null && pages && pages.length > 0) {
+      setDraft(toDraft(pages[0] as PageRow));
+    }
+  }, [pages, draft]);
+
+  const rows = (pages ?? []) as PageRow[];
+  const update = (patch: Partial<PageDraft>) => setDraft((d) => (d ? { ...d, ...patch } : d));
+
+  const updateSection = (id: string, patch: Partial<PageSectionDraft>) =>
+    setDraft((d) =>
+      d
+        ? { ...d, sections: d.sections.map((s) => (s.id === id ? { ...s, ...patch } : s)) }
+        : d,
+    );
+
+  const addSection = (type: string) =>
+    setDraft((d) =>
+      d
+        ? {
+            ...d,
+            sections: [
+              ...d.sections,
+              {
+                id: `${type}-${Date.now().toString(36)}`,
+                type,
+                eyebrow: "",
+                heading: "",
+                body: "",
+                imageUrl: "",
+                items: type === "list" ? [""] : undefined,
+              },
+            ],
+          }
+        : d,
+    );
+
+  const moveSection = (index: number, direction: -1 | 1) =>
+    setDraft((d) => {
+      if (!d) return d;
+      const next = [...d.sections];
+      const target = index + direction;
+      if (target < 0 || target >= next.length) return d;
+      [next[index], next[target]] = [next[target], next[index]];
+      return { ...d, sections: next };
+    });
+
+  const removeSection = (id: string) =>
+    setDraft((d) => (d ? { ...d, sections: d.sections.filter((s) => s.id !== id) } : d));
+
+  const save = async () => {
+    if (!draft) return;
+    if (!draft.title.trim()) {
+      toast.error("Give the page a title first.");
+      return;
+    }
+    setSaving(true);
+    try {
+      const res = await savePage({
+        id: draft._id ? (draft._id as Id<"cmsPages">) : undefined,
+        slug: draft.slug,
+        title: draft.title.trim(),
+        navLabel: draft.navLabel.trim() || undefined,
+        eyebrow: draft.eyebrow.trim() || undefined,
+        lede: draft.lede.trim() || undefined,
+        group: draft.group,
+        order: draft.order,
+        published: draft.published,
+        sections: draft.sections.map((s) => ({
+          id: s.id,
+          type: s.type,
+          eyebrow: s.eyebrow?.trim() || undefined,
+          heading: s.heading?.trim() || undefined,
+          body: s.body?.trim() || undefined,
+          imageUrl: s.imageUrl?.trim() || undefined,
+          items: (s.items ?? []).map((i) => i.trim()).filter(Boolean),
+        })),
+      });
+      setDraft((d) => (d ? { ...d, _id: res.id, slug: res.slug } : d));
+      toast.success(draft._id ? "Page updated" : "Page created");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not save the page");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const remove = async () => {
+    if (!draft?._id) return;
+    try {
+      await deletePage({ id: draft._id as Id<"cmsPages"> });
+      setDraft(null);
+      toast("Page deleted");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not delete the page");
+    }
+  };
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-[250px_1fr]">
+      {/* Page list */}
+      <aside className="grid content-start gap-2">
+        <div className="flex items-center justify-between">
+          <p className="eyebrow text-violet">Pages</p>
+          <Button
+            size="sm"
+            variant="outline"
+            className="h-7 px-2 text-[11px]"
+            onClick={() => setDraft({ ...BLANK_PAGE, order: rows.length })}
+          >
+            <Plus className="size-3" />
+            New
+          </Button>
+        </div>
+        {rows.length === 0 && (
+          <p className="text-xs text-muted-foreground">No pages yet — create the first one.</p>
+        )}
+        {rows.map((p) => (
+          <button
+            key={p._id}
+            type="button"
+            onClick={() => setDraft(toDraft(p))}
+            className={cn(
+              "flex items-start gap-2 rounded-md border px-3 py-2 text-left text-sm transition-colors",
+              draft?._id === p._id
+                ? "border-violet/50 bg-violet/5 text-foreground"
+                : "border-border bg-card text-muted-foreground hover:text-foreground",
+            )}
+          >
+            <span
+              className={cn(
+                "mt-1.5 size-1.5 shrink-0 rounded-full",
+                p.published ? "bg-forest" : "bg-sand",
+              )}
+              title={p.published ? "Published" : "Draft"}
+            />
+            <span className="min-w-0">
+              <span className="block truncate font-medium">{p.title}</span>
+              <span className="num block truncate text-[10px] text-muted-foreground">
+                /p/{p.slug} · {p.sections.length} section{p.sections.length === 1 ? "" : "s"}
+              </span>
+            </span>
+          </button>
+        ))}
+      </aside>
+
+      {/* Editor */}
+      <section className="thin-frame rounded-xl bg-card p-6">
+        {!draft ? (
+          <div className="grid place-items-center gap-3 py-16 text-center">
+            <LayoutTemplate className="size-6 text-muted-foreground" />
+            <p className="max-w-sm text-sm text-muted-foreground">
+              Build a new page from sections, then publish it. It appears in the nav and at
+              /p/&lt;slug&gt; as soon as it is saved.
+            </p>
+            <Button
+              onClick={() => setDraft({ ...BLANK_PAGE, order: rows.length })}
+              className="bg-violet text-paper hover:bg-violet-soft"
+            >
+              <Plus className="size-4" />
+              Create a page
+            </Button>
+          </div>
+        ) : (
+          <div className="grid gap-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="flex items-center gap-2 font-serif-display text-xl">
+                <PenLine className="size-4 text-violet" />
+                {draft._id ? "Edit page" : "New page"}
+              </h2>
+              <div className="flex items-center gap-2">
+                <label className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+                  <Switch
+                    checked={draft.published}
+                    onCheckedChange={(v) => update({ published: v })}
+                  />
+                  {draft.published ? (
+                    <span className="inline-flex items-center gap-1 text-forest">
+                      <Eye className="size-3" /> Published
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1">
+                      <EyeOff className="size-3" /> Draft
+                    </span>
+                  )}
+                </label>
+                {draft._id && (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="text-muted-foreground hover:text-destructive"
+                    aria-label="Delete page"
+                    onClick={() => void remove()}
+                  >
+                    <Trash2 className="size-4" />
+                  </Button>
+                )}
+                <Button
+                  onClick={() => void save()}
+                  disabled={saving}
+                  className="bg-violet text-paper hover:bg-violet-soft"
+                >
+                  {saving ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
+                  {draft._id ? "Save page" : "Create page"}
+                </Button>
+              </div>
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Input
+                placeholder="Page title"
+                value={draft.title}
+                onChange={(e) => update({ title: e.target.value })}
+                className="bg-card"
+              />
+              <Input
+                placeholder="URL slug — /p/…"
+                value={draft.slug}
+                onChange={(e) => update({ slug: e.target.value })}
+                className="num bg-card"
+              />
+              <Input
+                placeholder="Nav label (shorter tab label)"
+                value={draft.navLabel}
+                onChange={(e) => update({ navLabel: e.target.value })}
+                className="bg-card"
+              />
+              <Input
+                placeholder="Eyebrow (e.g. 07 · Policy)"
+                value={draft.eyebrow}
+                onChange={(e) => update({ eyebrow: e.target.value })}
+                className="bg-card"
+              />
+            </div>
             <Textarea
-              id={`a-${f.key}`}
               rows={2}
-              value={assets[f.key] ?? ""}
-              onChange={(e) => onChange(f.key, e.target.value)}
+              placeholder="Lede — the intro paragraph under the page title"
+              value={draft.lede}
+              onChange={(e) => update({ lede: e.target.value })}
               className="resize-y bg-card"
             />
-          ) : (
-            <Input
-              id={`a-${f.key}`}
-              value={assets[f.key] ?? ""}
-              onChange={(e) => onChange(f.key, e.target.value)}
-              className="bg-card"
-            />
-          )}
-          <p className="text-[11px] leading-relaxed text-muted-foreground">{f.hint}</p>
-        </div>
-      ))}
+
+            <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
+              <div>
+                <p className="mb-2 text-[13px] font-medium">Where the tab lives</p>
+                <div className="flex flex-wrap gap-2">
+                  {PAGE_GROUPS.map((g) => (
+                    <button
+                      key={g.id}
+                      type="button"
+                      title={g.hint}
+                      onClick={() => update({ group: g.id })}
+                      className={cn(
+                        "rounded-md px-3 py-1.5 text-xs font-medium ring-1 ring-inset transition-colors",
+                        draft.group === g.id
+                          ? "bg-violet text-paper ring-violet"
+                          : "bg-card text-muted-foreground ring-border hover:text-foreground",
+                      )}
+                    >
+                      {g.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <p className="mb-2 text-[13px] font-medium">Menu order</p>
+                <Input
+                  type="number"
+                  value={draft.order}
+                  onChange={(e) => update({ order: Number(e.target.value) || 0 })}
+                  className="num w-24 bg-card"
+                />
+              </div>
+            </div>
+
+            <div className="border-t border-border pt-5">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <p className="text-[13px] font-medium">Sections</p>
+                  <p className="text-[11px] text-muted-foreground">
+                    Stacked top to bottom on the public page.
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {SECTION_TYPES.map((t) => (
+                    <Button
+                      key={t.id}
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="h-7 px-2 text-[11px]"
+                      onClick={() => addSection(t.id)}
+                    >
+                      <Plus className="size-3" />
+                      {t.label}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+
+              {draft.sections.length === 0 ? (
+                <p className="mt-4 rounded-md border border-dashed border-border px-4 py-6 text-center text-xs text-muted-foreground">
+                  No sections yet. Add text, photos, splits, quotes or lists above.
+                </p>
+              ) : (
+                <ul className="mt-4 grid gap-3">
+                  {draft.sections.map((s, i) => (
+                    <li key={s.id} className="rounded-lg border border-border bg-muted/25 p-3">
+                      <div className="mb-2 flex items-center justify-between gap-2">
+                        <span className="num flex items-center gap-2 text-[10px] font-semibold tracking-[0.14em] text-violet uppercase">
+                          {String(i + 1).padStart(2, "0")} ·{" "}
+                          {SECTION_TYPES.find((t) => t.id === s.type)?.label ?? s.type}
+                        </span>
+                        <div className="flex items-center gap-0.5">
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="size-7"
+                            aria-label="Move section up"
+                            disabled={i === 0}
+                            onClick={() => moveSection(i, -1)}
+                          >
+                            <ArrowUp className="size-3.5" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="size-7"
+                            aria-label="Move section down"
+                            disabled={i === draft.sections.length - 1}
+                            onClick={() => moveSection(i, 1)}
+                          >
+                            <ArrowDown className="size-3.5" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="size-7 text-muted-foreground hover:text-destructive"
+                            aria-label="Remove section"
+                            onClick={() => removeSection(s.id)}
+                          >
+                            <Trash2 className="size-3.5" />
+                          </Button>
+                        </div>
+                      </div>
+                      <SectionFields
+                        section={s}
+                        onChange={(patch) => updateSection(s.id, patch)}
+                      />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>
+        )}
+      </section>
     </div>
   );
 }
@@ -669,7 +1450,7 @@ function ThemeEditor({
 /* Page                                                                */
 /* ------------------------------------------------------------------ */
 
-type Tab = "content" | "entries" | "assets" | "design";
+type Tab = "content" | "pages" | "entries" | "media" | "assets" | "design";
 
 export default function Cms() {
   const { user, isLoading } = useAuth();
@@ -686,6 +1467,17 @@ export default function Cms() {
   const handleAssetChange = (key: string, value: string) => {
     setDraft((d) => ({ ...(d ?? content), [key]: value }));
     setDirty(true);
+  };
+
+  // An uploaded logo/favicon applies immediately — no separate save step.
+  const handleAssetUpload = async (key: string, url: string) => {
+    setDraft((d) => ({ ...(d ?? content), [key]: url }));
+    try {
+      await saveContent({ updates: [{ key, value: url }] });
+      toast.success("Uploaded and applied to the live site");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Uploaded, but could not apply it");
+    }
   };
 
   const [tab, setTab] = useState<Tab>("content");
@@ -794,15 +1586,17 @@ export default function Cms() {
               Design &amp; edit the site
             </h1>
             <p className="mt-2 max-w-xl text-sm text-muted-foreground">
-              Every headline, blurb, entry and colour on the public site is editable here.
-              Changes go live instantly.
+              Every headline, blurb, photo, page and colour on the public site is editable here.
+              Upload files, build pages from sections, and changes go live instantly.
             </p>
           </div>
-          <div className="flex gap-1.5">
+          <div className="flex flex-wrap gap-1.5">
             {(
               [
                 ["content", "Content", Type],
+                ["pages", "Pages & tabs", LayoutTemplate],
                 ["entries", "Entries", FileText],
+                ["media", "Media", FolderOpen],
                 ["assets", "Logo & assets", Image],
                 ["design", "Design", Palette],
               ] as const
@@ -884,6 +1678,31 @@ export default function Cms() {
           </div>
         )}
 
+        {tab === "pages" && (
+          <div className="mt-8">
+            <div className="mb-5 max-w-2xl">
+              <h2 className="font-serif-display text-2xl">Pages, tabs & sections</h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Create whole pages from sections and choose whether each one becomes a header tab,
+                a Resources menu entry, or stays out of the nav. Everything is written to the
+                database, so the public site and its navigation update immediately.
+              </p>
+            </div>
+            <PagesEditor />
+          </div>
+        )}
+
+        {tab === "media" && (
+          <section className="thin-frame mt-8 rounded-xl bg-card p-6">
+            <h2 className="font-serif-display text-xl">Media library</h2>
+            <p className="mt-1 mb-4 text-sm text-muted-foreground">
+              Upload photos and documents instead of copying links. Files live in the database and
+              can be reused across page sections, the logo and the favicon.
+            </p>
+            <MediaLibrary />
+          </section>
+        )}
+
         {tab === "assets" && (
           <section className="thin-frame mt-8 rounded-xl bg-card p-6">
             <h2 className="font-serif-display text-xl">Logo, favicon & site identity</h2>
@@ -891,7 +1710,11 @@ export default function Cms() {
               The logo shown across the site, the browser-tab icon, the tab title and
               the search-engine description — all editable here.
             </p>
-            <AssetsEditor assets={merged} onChange={handleAssetChange} />
+            <AssetsEditor
+              assets={merged}
+              onChange={handleAssetChange}
+              onUpload={handleAssetUpload}
+            />
             <div className="mt-4 flex items-center justify-between border-t border-border pt-4">
               <p className="num text-[10px] tracking-wide text-muted-foreground uppercase">
                 {saving ? "Saving…" : "Press save changes to publish"}

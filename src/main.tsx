@@ -8,6 +8,7 @@ import React, { StrictMode, useEffect, lazy, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Route, Routes, useLocation } from "react-router";
 import { useAssetsApplier, useThemeApplier } from "@/lib/cms";
+import { LiveMonitor } from "@/components/LiveSignals";
 import { motion } from "framer-motion";
 import { EASE } from "@/lib/motion";
 import "./index.css";
@@ -32,6 +33,7 @@ const Documents = lazy(() => import("./pages/Documents.tsx"));
 const Timeline = lazy(() => import("./pages/Timeline.tsx"));
 const Methodology = lazy(() => import("./pages/Methodology.tsx"));
 const Glossary = lazy(() => import("./pages/Glossary.tsx"));
+const DynamicPage = lazy(() => import("./pages/DynamicPage.tsx"));
 
 // Simple loading fallback for route transitions — on-brand, motion-backed.
 function RouteLoading() {
@@ -154,6 +156,7 @@ createRoot(document.getElementById("root")!).render(
       <ConvexAuthProvider client={convex}>
         <BrowserRouter>
           <ThemeBridge />
+          <LiveMonitor />
           <RouteSyncer />
           <Suspense fallback={<RouteLoading />}>
             <Routes>
@@ -194,6 +197,7 @@ createRoot(document.getElementById("root")!).render(
               <Route path="/timeline" element={<Timeline />} />
               <Route path="/methodology" element={<Methodology />} />
               <Route path="/glossary" element={<Glossary />} />
+              <Route path="/p/:slug" element={<DynamicPage />} />
               <Route path="/about" element={<About />} />
               <Route path="*" element={<NotFound />} />
             </Routes>

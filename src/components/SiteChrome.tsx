@@ -12,6 +12,8 @@ import {
   UserRound,
   X,
 } from "lucide-react";
+import { useQuery } from "convex/react";
+import { api } from "@/convex/_generated/api";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -138,6 +140,11 @@ export function SiteHeader() {
   const { isLoading: authLoading, isAuthenticated, user, signOut } = useAuth();
   const isAdmin = useIsAdmin();
   const content = useSiteContent();
+  // Pages built in the studio are data, so new tabs appear on every route
+  // the moment they are saved there.
+  const dynamicPages = useQuery(api.cms.pages, {}) ?? [];
+  const mainPages = dynamicPages.filter((p) => p.group === "main");
+  const resourcePages = dynamicPages.filter((p) => p.group === "resources");
 
   useEffect(() => setOpen(false), [location.pathname]);
 
@@ -180,6 +187,15 @@ export function SiteHeader() {
               {content[item.labelKey]}
             </NavLink>
           ))}
+          {mainPages.map((p) => (
+            <NavLink
+              key={p._id}
+              to={`/p/${p.slug}`}
+              className={(state) => cn(linkClass(state), "hidden xl:inline-flex")}
+            >
+              {p.navLabel || p.title}
+            </NavLink>
+          ))}
           {/* Resources dropdown */}
           <DropdownMenu>
             <DropdownMenuTrigger className="rounded-md px-2 py-1.5 text-[13px] font-medium text-paper/70 outline-none transition-colors hover:bg-white/5 hover:text-paper focus-visible:bg-white/5">
@@ -195,6 +211,17 @@ export function SiteHeader() {
                   >
                     <span className="text-sm font-medium text-paper">{content[item.labelKey]}</span>
                     <span className="text-xs text-paper/50">{content[item.descKey]}</span>
+                  </Link>
+                </DropdownMenuItem>
+              ))}
+              {resourcePages.map((p) => (
+                <DropdownMenuItem key={p._id} asChild>
+                  <Link
+                    to={`/p/${p.slug}`}
+                    className="flex cursor-pointer flex-col gap-0.5 py-2.5 focus:bg-white/5"
+                  >
+                    <span className="text-sm font-medium text-paper">{p.navLabel || p.title}</span>
+                    {p.lede && <span className="text-xs text-paper/50">{p.lede}</span>}
                   </Link>
                 </DropdownMenuItem>
               ))}
@@ -339,6 +366,21 @@ export function SiteHeader() {
                   </NavLink>
                 </motion.div>
               ))}
+              {mainPages.map((p) => (
+                <NavLink
+                  key={p._id}
+                  to={`/p/${p.slug}`}
+                  className={({ isActive }) =>
+                    cn(
+                      "flex items-center justify-between rounded-md px-3 py-2.5 text-sm font-medium",
+                      isActive ? "bg-violet/20 text-paper" : "text-paper/75 hover:bg-white/5",
+                    )
+                  }
+                >
+                  {p.navLabel || p.title}
+                  <ChevronDown className="size-4 -rotate-90 text-paper/40" />
+                </NavLink>
+              ))}
               <p className="eyebrow mt-3 px-3 pt-2 text-violet-soft">{content["nav.resourcesLabel"]}</p>
               {RESOURCES_ITEMS.map((item) => (
                 <NavLink
@@ -352,6 +394,20 @@ export function SiteHeader() {
                   }
                 >
                   {content[item.labelKey]}
+                </NavLink>
+              ))}
+              {resourcePages.map((p) => (
+                <NavLink
+                  key={p._id}
+                  to={`/p/${p.slug}`}
+                  className={({ isActive }) =>
+                    cn(
+                      "rounded-md px-3 py-2 text-sm text-paper/60 transition-colors hover:bg-white/5 hover:text-paper",
+                      isActive && "bg-violet/15 text-paper",
+                    )
+                  }
+                >
+                  {p.navLabel || p.title}
                 </NavLink>
               ))}
               <div className="mt-2 grid grid-cols-2 gap-2">
