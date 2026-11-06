@@ -1,7 +1,7 @@
 {
-  "name": "freebuff.com application",
-  "short_name": "freebuff.com",
-  "description": "freebuff.com application",
+  "name": "Youth Policy & Governance Lab",
+  "short_name": "YPG Lab",
+  "description": "An evidence-led platform tracking how young people participate in policymaking, governance and institutional decision-making across Africa and around the world.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",
