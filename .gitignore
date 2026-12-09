@@ -2,3 +2,6 @@
 node_modules
 dist
 src/convex/_generated
+
+# private decryption key for .env.local — never commit
+.env.keys

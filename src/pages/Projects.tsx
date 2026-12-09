@@ -1,164 +1,164 @@
+import { useState } from "react";
 import { Link } from "react-router";
-import { ArrowUpRight, CircleDashed, MapPinned, Microscope, Network } from "lucide-react";
-import { useSiteContent } from "@/lib/cms";
+import { useQuery } from "convex/react";
+import { ArrowRight, CircleDashed } from "lucide-react";
+import { api } from "@/convex/_generated/api";
 import { PageShell, PageIntro } from "@/components/SiteChrome";
-import { cn } from "@/lib/utils";
+import { PROGRAMMES, programmeTitle } from "@/lib/institution";
+import {
+  EmptyList,
+  SectionHead,
+  SelectInput,
+  StatusPill,
+} from "@/components/institutional/Kit";
 
-type Status = "Live" | "In build" | "Pipeline";
-
-interface Project {
-  id: string;
-  title: string;
-  status: Status;
-  scope: string;
-  body: string;
-  regions: string[];
-  icon: typeof MapPinned;
-}
-
-const PROJECTS: Project[] = [
-  {
-    id: "africa-atlas",
-    title: "African Youth Policy Atlas",
-    status: "Live",
-    scope: "54 states",
-    body: "The flagship dataset behind the observatory: one structured record per African state, mapping frameworks, institutions and participation mechanisms with dated, cited fields.",
-    regions: ["East Africa", "West Africa", "Southern Africa"],
-    icon: MapPinned,
-  },
-  {
-    id: "seats-watch",
-    title: "Reserved Seats Watch",
-    status: "Live",
-    scope: "Global register",
-    body: "A running register of every national legislature with reserved youth or young-member seats — the quota designs, the electoral colleges that fill them, and documented turnover.",
-    regions: ["Africa", "Asia", "Europe"],
-    icon: Network,
-  },
-  {
-    id: "council-audit",
-    title: "Youth Council Statute Audit",
-    status: "In build",
-    scope: "12 states",
-    body: "Line-by-line reading of the founding statutes of national youth councils: what membership rules, budgets and reporting duties the law actually assigns.",
-    regions: ["West Africa", "East Africa"],
-    icon: Microscope,
-  },
-  {
-    id: "budget-monitor",
-    title: "Youth Budget Monitor",
-    status: "Pipeline",
-    scope: "9 states",
-    body: "Tracking whether youth agencies and funds receive, disburse and report money — the budgetary test that separates presence from influence.",
-    regions: ["East Africa", "Southern Africa"],
-    icon: CircleDashed,
-  },
+/** Flagship instruments the Lab has scoped but not yet started. Published as
+ *  proposed work — never as active research or completed findings. */
+const PROPOSED = [
+  { title: "State of Governance in Kenya", programme: "public-policy-institutions", scope: "Kenya" },
+  { title: "Kenya Public Policy Monitor", programme: "public-policy-institutions", scope: "Kenya" },
+  { title: "Kenya Democracy Monitor", programme: "democracy-constitutional-affairs", scope: "Kenya" },
+  { title: "County Governance and Development Tracker", programme: "public-policy-institutions", scope: "47 counties" },
+  { title: "Kenya Economic Policy Monitor", programme: "economic-policy", scope: "Kenya" },
+  { title: "Kenya Foreign Policy Monitor", programme: "international-relations", scope: "Kenya" },
+  { title: "East Africa Peace and Security Monitor", programme: "peace-security", scope: "East Africa" },
+  { title: "Africa AI Policy Atlas", programme: "technology-ai", scope: "Africa" },
+  { title: "Kenya Climate Policy Monitor", programme: "climate-environment", scope: "Kenya" },
+  { title: "Africa Youth Participation Scorecard", programme: "youth-inclusion", scope: "Africa" },
+  { title: "Kenya Digital Public Discourse Report", programme: "democracy-constitutional-affairs", scope: "Kenya" },
+  { title: "Africa in Global Governance Report", programme: "international-relations", scope: "Africa" },
 ];
 
-const STATUS_STYLE: Record<Status, string> = {
-  Live: "bg-forest/10 text-forest ring-forest/25",
-  "In build": "bg-violet/10 text-violet ring-violet/25",
-  Pipeline: "bg-sand/30 text-[#6b5b34] ring-sand/60",
-};
-
 export default function Projects() {
-  const content = useSiteContent();
+  const projects = useQuery(api.content.listProjects, {});
+  const [programme, setProgramme] = useState("");
+
+  const rows = (projects ?? []).filter(
+    (p) => !programme || p.programmeId === programme,
+  );
+  const proposed = PROPOSED.filter((p) => !programme || p.programme === programme);
+
   return (
     <PageShell>
       <PageIntro
-        eyebrow={content["intro.projects.eyebrow"]}
-        title={content["intro.projects.title"]}
-        lede={content["intro.projects.lede"]}
-        accent="violet"
+        eyebrow="Projects"
+        title="Research instruments with a defined scope."
+        lede="Each project states its question, objectives, geographic scope, team, timeline, status and outputs. Only approved projects appear as active; scoped instruments are published as proposed."
       />
 
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="grid gap-5 md:grid-cols-2">
-          {PROJECTS.map((p) => (
-            <article
-              key={p.id}
-              className="thin-frame group flex flex-col rounded-xl bg-card p-6 transition-all hover:-translate-y-0.5 hover:shadow-[0_16px_40px_-24px_rgba(17,19,21,0.45)]"
-            >
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex items-center gap-3">
-                  <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-forest/6 text-forest">
-                    <p.icon className="size-5" />
-                  </span>
-                  <div>
-                    <h2 className="text-[15px] font-semibold tracking-tight">
-                      {p.title}
-                    </h2>
-                    <p className="num text-[10px] tracking-[0.14em] text-muted-foreground uppercase">
-                      {p.scope}
-                    </p>
-                  </div>
-                </div>
-                <span
-                  className={cn(
-                    "inline-flex shrink-0 items-center rounded-full px-2.5 py-1 text-[10px] font-semibold tracking-wide uppercase ring-1 ring-inset",
-                    STATUS_STYLE[p.status],
-                  )}
-                >
-                  {p.status}
-                </span>
-              </div>
-              <p className="mt-4 flex-1 text-sm leading-relaxed text-muted-foreground">
-                {p.body}
-              </p>
-              <div className="mt-5 flex items-center justify-between border-t border-border/70 pt-4">
-                <div className="flex flex-wrap gap-1.5">
-                  {p.regions.map((r) => (
-                    <span
-                      key={r}
-                      className="rounded-full bg-muted px-2.5 py-1 text-[10px] font-medium text-muted-foreground"
-                    >
-                      {r}
-                    </span>
-                  ))}
-                </div>
-                <Link
-                  to="/observatory"
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-forest opacity-70 transition-opacity hover:opacity-100"
-                >
-                  View data
-                  <ArrowUpRight className="size-3.5" />
-                </Link>
-              </div>
-            </article>
-          ))}
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm text-muted-foreground">
+            {projects === undefined
+              ? "Loading the project directory…"
+              : `${rows.length} published project${rows.length === 1 ? "" : "s"} · ${proposed.length} proposed instrument${proposed.length === 1 ? "" : "s"}`}
+          </p>
+          <div className="sm:w-80">
+            <SelectInput
+              value={programme}
+              onChange={setProgramme}
+              options={PROGRAMMES.map((p) => ({ value: p.slug, label: p.title }))}
+              placeholder="All research programmes"
+            />
+          </div>
         </div>
 
-        {/* Pipeline band */}
-        <div className="grain mt-12 overflow-hidden rounded-2xl bg-forest-deep text-paper">
-          <div className="grid gap-8 p-8 sm:p-10 lg:grid-cols-[1.2fr_1fr] lg:items-center">
-            <div>
-              <p className="eyebrow text-sand">Project pipeline</p>
-              <h2 className="mt-3 font-serif-display text-2xl leading-tight sm:text-3xl">
-                Instruments move through the same lifecycle.
-              </h2>
-              <p className="mt-3 max-w-lg text-sm leading-relaxed text-paper/65">
-                Live instruments publish into the observatory now. Projects in build
-                have defined scopes and sources. Pipeline projects are scoped but not
-                yet sourced — and are labelled accordingly.
-              </p>
-            </div>
-            <ol className="space-y-3">
-              {[
-                ["Live", "Publishing records on a standing basis", "bg-forest"],
-                ["In build", "Scope set, sources being verified", "bg-violet-soft"],
-                ["Pipeline", "Scoped, awaiting sourcing capacity", "bg-sand"],
-              ].map(([label, desc, dot]) => (
-                <li
-                  key={label}
-                  className="flex items-center gap-3 rounded-lg border border-white/10 bg-white/[0.04] px-4 py-3"
-                >
-                  <span className={cn("size-2.5 rounded-full", dot)} />
-                  <span className="text-sm font-semibold tracking-tight">{label}</span>
-                  <span className="ml-auto text-right text-xs text-paper/60">{desc}</span>
-                </li>
-              ))}
-            </ol>
+        {projects === undefined ? null : rows.length === 0 ? (
+          <div className="mt-6">
+            <EmptyList
+              title="No project record is published for this selection."
+              body="The project directory opens with the Lab's first approved instruments. Proposed instruments are listed below with a proposed status."
+            />
           </div>
+        ) : (
+          <div className="mt-6 grid gap-5 md:grid-cols-2">
+            {rows.map((project) => (
+              <article key={project._id} className="thin-frame flex flex-col rounded-xl bg-card p-6">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <p className="eyebrow text-violet">{programmeTitle(project.programmeId)}</p>
+                    <h2 className="mt-2 font-serif-display text-[1.45rem] leading-snug tracking-tight">
+                      <Link to={`/projects/${project.slug}`} className="hover:text-violet">
+                        {project.title}
+                      </Link>
+                    </h2>
+                  </div>
+                  <StatusPill status={project.status} />
+                </div>
+                <p className="mt-3 flex-1 text-sm leading-relaxed text-muted-foreground">
+                  {project.overview}
+                </p>
+                <div className="mt-4 flex items-center justify-between border-t border-border/70 pt-3 text-[11px] text-muted-foreground">
+                  <span>{project.scope}</span>
+                  <Link
+                    to={`/projects/${project.slug}`}
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-violet"
+                  >
+                    Project record
+                    <ArrowRight className="size-3.5" />
+                  </Link>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section className="border-y border-border/70 bg-card">
+        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+          <SectionHead
+            eyebrow="Proposed instruments"
+            title="Scoped, not started."
+            lede="These are instruments the Lab has designed and intends to build. They are proposals: no findings, datasets or rankings exist yet."
+          />
+          {proposed.length === 0 ? (
+            <p className="mt-6 text-sm text-muted-foreground">
+              No proposed instrument matches this programme filter.
+            </p>
+          ) : (
+            <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {proposed.map((instrument) => (
+                <div key={instrument.title} className="rounded-lg border border-dashed border-border bg-paper p-4">
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="text-sm font-semibold tracking-tight">{instrument.title}</p>
+                    <CircleDashed className="size-4 shrink-0 text-muted-foreground" />
+                  </div>
+                  <p className="mt-1 text-[11px] text-muted-foreground">
+                    {programmeTitle(instrument.programme)} · {instrument.scope}
+                  </p>
+                  <StatusPill status="proposed" className="mt-3" />
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        <div className="grain rounded-2xl bg-forest-deep p-8 text-paper sm:p-10">
+          <p className="eyebrow text-sand">Project governance</p>
+          <h2 className="mt-3 max-w-2xl font-serif-display text-2xl leading-tight sm:text-3xl">
+            Every project moves through the same lifecycle.
+          </h2>
+          <div className="mt-6 grid gap-4 sm:grid-cols-3 lg:grid-cols-6">
+            {[
+              ["Proposed", "Scoped and designed"],
+              ["In development", "Methods and sources being built"],
+              ["Active", "Publishing outputs"],
+              ["Under review", "Findings in peer review"],
+              ["Completed", "Outputs published"],
+              ["Archived", "Superseded, kept on record"],
+            ].map(([label, description]) => (
+              <div key={label} className="border-t border-white/15 pt-3">
+                <p className="text-sm font-semibold tracking-tight">{label}</p>
+                <p className="mt-1 text-[11px] leading-relaxed text-paper/60">{description}</p>
+              </div>
+            ))}
+          </div>
+          <p className="mt-6 text-xs text-paper/55">
+            Status is set by the research leadership in the administrative system, not by the
+            public interface.
+          </p>
         </div>
       </section>
     </PageShell>

@@ -19,6 +19,10 @@ import { LiveSignalStrip } from "@/components/LiveSignals";
 import { RECORD_BY_ID, WORLD_PINS, COVERAGE } from "@/lib/mapData";
 import { RADAR_DIMENSIONS, TRACKED_RADAR } from "@/lib/radar";
 import { useCmsEntries, useSiteContent } from "@/lib/cms";
+import { useQuery } from "convex/react";
+import { api } from "@/convex/_generated/api";
+import { CLUSTERS, PROGRAMMES } from "@/lib/institution";
+import { PublicationCard, formatDate } from "@/components/institutional/Kit";
 import { EASE, fadeUp, stagger, staggerItem } from "@/lib/motion";
 
 const FEATURED_IDS = ["ke", "ng", "za", "gh", "ug", "rw", "de", "br", "in"];
@@ -165,7 +169,7 @@ export default function Landing() {
                 size="lg"
                 className="bg-forest text-paper hover:bg-forest-deep"
               >
-                <Link to="/observatory">
+                <Link to="/research">
                   {c["hero.primaryCta"]}
                   <ArrowRight className="ml-1 size-4" />
                 </Link>
@@ -176,7 +180,7 @@ export default function Landing() {
                 variant="outline"
                 className="border-forest/30 text-forest hover:bg-forest/5 hover:text-forest"
               >
-                <Link to="/regional-comparisons">{c["hero.secondaryCta"]}</Link>
+                <Link to="/publications">{c["hero.secondaryCta"]}</Link>
               </Button>
             </div>
 
@@ -668,6 +672,53 @@ export default function Landing() {
         </div>
       </section>
 
+      {/* ===================== RESEARCH PROGRAMMES ===================== */}
+      <section className="border-y border-border/70 bg-card">
+        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div className="max-w-2xl">
+              <p className="eyebrow text-violet">Research programmes</p>
+              <h2 className="mt-3 font-serif-display text-3xl leading-tight tracking-tight sm:text-[2.1rem]">
+                Four clusters. Nine programmes. One standard of evidence.
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                Each programme carries a mandate, standing questions, priority themes and defined
+                outputs — from public institutions and the economy to diplomacy, security, AI,
+                climate and inclusion.
+              </p>
+            </div>
+            <Link to="/research" className="inline-flex items-center gap-1 text-sm font-semibold text-violet">
+              Open the research architecture
+              <ArrowRight className="size-4" />
+            </Link>
+          </div>
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {CLUSTERS.map((cluster) => (
+              <div key={cluster.id} className="thin-frame rounded-xl bg-paper p-5">
+                <p className="text-sm font-semibold tracking-tight">{cluster.title}</p>
+                <p className="mt-1.5 text-[12px] leading-relaxed text-muted-foreground">
+                  {cluster.summary}
+                </p>
+                <ul className="mt-3 space-y-1 border-t border-border/70 pt-3">
+                  {PROGRAMMES.filter((p) => p.clusterId === cluster.id).map((p) => (
+                    <li key={p.slug}>
+                      <Link
+                        to={`/research/${p.slug}`}
+                        className="text-[12px] leading-relaxed text-foreground/70 hover:text-violet"
+                      >
+                        {p.title}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <HomeCatalogs />
+
       {/* ======================= CLOSING CTA / FOOTER CTA ======================= */}
       <section className="border-t border-border/70 bg-card">
         <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
@@ -733,6 +784,175 @@ function WorldRegionFilter() {
         </Link>
       ))}
     </div>
+  );
+}
+
+/**
+ * Latest approved records from the platform database. Each block renders only
+ * when an approved record exists, so the homepage never shows placeholder
+ * research or invented institutional information.
+ */
+function HomeCatalogs() {
+  const publications = useQuery(api.content.listPublications, { limit: 3 });
+  const events = useQuery(api.content.listEvents, { includePast: false });
+  const articles = useQuery(api.content.listArticles, { limit: 3 });
+  const partners = useQuery(api.content.listPartners, {});
+
+  const hasPublications = (publications?.length ?? 0) > 0;
+  const hasEvents = (events?.length ?? 0) > 0;
+  const hasArticles = (articles?.length ?? 0) > 0;
+
+  return (
+    <>
+      {hasPublications && (
+        <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div className="max-w-2xl">
+              <p className="eyebrow text-violet">Publications</p>
+              <h2 className="mt-3 font-serif-display text-3xl leading-tight tracking-tight sm:text-[2.1rem]">
+                Latest approved research.
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                Reports, briefs and working papers, each with authors, programme and date.
+              </p>
+            </div>
+            <Link to="/publications" className="inline-flex items-center gap-1 text-sm font-semibold text-violet">
+              Open the library
+              <ArrowRight className="size-4" />
+            </Link>
+          </div>
+          <div className="mt-8 grid gap-5 md:grid-cols-3">
+            {(publications ?? []).map((p) => (
+              <PublicationCard key={p._id} publication={p} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {(hasEvents || hasArticles) && (
+        <section className="border-y border-border/70 bg-card">
+          <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:px-8">
+            {hasEvents && (
+              <div>
+                <p className="eyebrow text-violet">Dialogues & events</p>
+                <h2 className="mt-3 font-serif-display text-2xl leading-tight tracking-tight sm:text-3xl">
+                  Upcoming convenings.
+                </h2>
+                <ul className="mt-5 divide-y divide-border/70">
+                  {(events ?? []).slice(0, 4).map((event) => (
+                    <li key={event._id} className="py-3">
+                      <Link to={`/events/${event.slug}`} className="group block">
+                        <p className="num text-[10px] tracking-[0.14em] text-violet uppercase">
+                          {formatDate(event.startsAt, false)} · {event.category}
+                        </p>
+                        <p className="mt-1 text-[15px] font-medium tracking-tight group-hover:text-violet">
+                          {event.title}
+                        </p>
+                        <p className="mt-1 line-clamp-2 text-[13px] text-muted-foreground">
+                          {event.description}
+                        </p>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+                <Link to="/events" className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-violet">
+                  All events and the archive
+                  <ArrowRight className="size-3.5" />
+                </Link>
+              </div>
+            )}
+            {hasArticles && (
+              <div>
+                <p className="eyebrow text-violet">Commentary</p>
+                <h2 className="mt-3 font-serif-display text-2xl leading-tight tracking-tight sm:text-3xl">
+                  Latest analysis.
+                </h2>
+                <ul className="mt-5 divide-y divide-border/70">
+                  {(articles ?? []).map((article) => (
+                    <li key={article._id} className="py-3">
+                      <Link to={`/insights/${article.slug}`} className="group block">
+                        <p className="num text-[10px] tracking-[0.14em] text-violet uppercase">
+                          {article.category} · {article.readingMinutes} min
+                        </p>
+                        <p className="mt-1 text-[15px] font-medium tracking-tight group-hover:text-violet">
+                          {article.title}
+                        </p>
+                        <p className="mt-1 text-[12px] text-muted-foreground">
+                          {article.authorName}
+                        </p>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+                <Link to="/insights" className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-violet">
+                  All commentary
+                  <ArrowRight className="size-3.5" />
+                </Link>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+
+      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+        <div className="grid gap-8 lg:grid-cols-[1.3fr_1fr]">
+          <div>
+            <p className="eyebrow text-violet">Institutional partnerships</p>
+            <h2 className="mt-3 font-serif-display text-2xl leading-tight tracking-tight sm:text-3xl">
+              Built with institutions, not around them.
+            </h2>
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground">
+              The Lab works with universities, research institutions, public bodies, regional
+              organisations and independent researchers. Approved partners are listed in the
+              register; enquiries are never published as partnerships.
+            </p>
+            <div className="mt-4 flex flex-wrap gap-3">
+              <Link to="/partnerships" className="inline-flex items-center gap-1 text-sm font-semibold text-violet">
+                Partnership register and enquiry
+                <ArrowRight className="size-4" />
+              </Link>
+              <Link to="/get-involved" className="inline-flex items-center gap-1 text-sm font-semibold text-violet">
+                Work with the Lab
+                <ArrowRight className="size-4" />
+              </Link>
+            </div>
+            {(partners ?? []).length > 0 && (
+              <ul className="mt-5 flex flex-wrap gap-2">
+                {(partners ?? []).map((partner) => (
+                  <li
+                    key={partner._id}
+                    className="rounded-full border border-border px-3 py-1 text-[12px] text-muted-foreground"
+                  >
+                    {partner.name}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+          <div className="grain rounded-xl bg-forest-deep p-6 text-paper">
+            <p className="eyebrow text-sand">The institution</p>
+            <h3 className="mt-2 font-serif-display text-2xl leading-tight">
+              Ideas. Evidence. Impact.
+            </h3>
+            <p className="mt-2 text-sm leading-relaxed text-paper/70">
+              Read the mission, governance, ethics and independence statements behind the work —
+              and the method every record must pass.
+            </p>
+            <div className="mt-4 flex flex-wrap gap-3 text-xs">
+              <Link to="/about" className="text-sand underline">
+                About the Lab
+              </Link>
+              <Link to="/policies/research-independence" className="text-sand underline">
+                Independence statement
+              </Link>
+              <Link to="/methodology" className="text-paper/70 underline">
+                Methodology
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+    </>
   );
 }
 

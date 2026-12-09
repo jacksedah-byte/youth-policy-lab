@@ -1,6 +1,8 @@
 import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router";
+import { useQuery } from "convex/react";
 import { Download, Search } from "lucide-react";
+import { api } from "@/convex/_generated/api";
 import { useSiteContent } from "@/lib/cms";
 import { PageShell, PageIntro } from "@/components/SiteChrome";
 import { LiveSignalStrip } from "@/components/LiveSignals";
@@ -249,6 +251,90 @@ export default function PolicyTracker() {
           .
         </p>
       </section>
+
+      {/* Institutional policy records — verified, sourced, dated. */}
+      <KenyaPolicyRecords />
     </PageShell>
+  );
+}
+
+/**
+ * Verified Kenyan policy records held in the institutional database.
+ * Nothing appears here until an administrator has attached an official source
+ * and published the record; the empty state says so rather than estimating.
+ */
+function KenyaPolicyRecords() {
+  const records = useQuery(api.content.listPolicyRecords, { jurisdiction: "ke" });
+
+  return (
+    <section className="border-t border-border/70 bg-card">
+      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+        <p className="eyebrow text-violet">Institutional policy tracker</p>
+        <h2 className="mt-3 font-serif-display text-3xl leading-tight tracking-tight">
+          Kenyan policies, legislation and strategies.
+        </h2>
+        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+          Each record names the responsible institution, sector, policy status, official source and
+          the date it was last verified. Records are published only after a researcher has attached
+          a source document.
+        </p>
+
+        {records === undefined ? (
+          <p className="mt-6 text-sm text-muted-foreground">Loading policy records…</p>
+        ) : records.length === 0 ? (
+          <div className="mt-6 rounded-xl border border-dashed border-border bg-paper px-6 py-10 text-center">
+            <p className="text-sm font-semibold tracking-tight">
+              Research development underway.
+            </p>
+            <p className="mx-auto mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground">
+              No institutional policy record has been verified and approved yet. The Lab publishes
+              no policy status, indicator or ranking until an official source is attached. Read the{" "}
+              <Link to="/methodology" className="underline">
+                methodology
+              </Link>{" "}
+              for how a record earns its place.
+            </p>
+          </div>
+        ) : (
+          <div className="thin-frame mt-6 overflow-hidden rounded-xl bg-paper">
+            <div className="hidden grid-cols-[1.6fr_1fr_0.8fr_0.9fr_0.7fr] gap-4 border-b border-border/70 px-5 py-3 text-[10px] tracking-[0.12em] text-muted-foreground uppercase md:grid">
+              <span>Policy</span>
+              <span>Institution</span>
+              <span>Sector</span>
+              <span>Status</span>
+              <span>Verified</span>
+            </div>
+            <div className="divide-y divide-border/60">
+              {records.map((record) => (
+                <div
+                  key={record._id}
+                  className="grid gap-1.5 px-5 py-4 md:grid-cols-[1.6fr_1fr_0.8fr_0.9fr_0.7fr] md:items-center md:gap-4"
+                >
+                  <div>
+                    <a
+                      href={record.sourceUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-sm font-semibold tracking-tight text-foreground underline-offset-2 hover:text-violet hover:underline"
+                    >
+                      {record.title}
+                    </a>
+                    {record.legislation && (
+                      <p className="text-[11px] text-muted-foreground">{record.legislation}</p>
+                    )}
+                  </div>
+                  <span className="text-sm text-muted-foreground">{record.institution}</span>
+                  <span className="text-sm text-muted-foreground">{record.sector}</span>
+                  <span className="text-sm text-foreground/80">{record.status}</span>
+                  <span className="num text-[11px] text-muted-foreground">
+                    {record.verifiedAt ?? "Undated"}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </section>
   );
 }

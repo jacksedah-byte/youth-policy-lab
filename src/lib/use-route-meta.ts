@@ -11,23 +11,23 @@ import { useSiteAssets } from "@/lib/cms";
  * inheriting the site-wide description.
  */
 
-const FALLBACK_TITLE = "Youth Policy & Governance Lab";
+const FALLBACK_TITLE = "Kenya Policy & Governance Lab";
 
 const ROUTES: Record<string, { title: string; description: string }> = {
   "/observatory": {
-    title: "Observatory",
+    title: "Policy Observatory",
     description:
-      "Structured country records on youth policy frameworks — what exists, what stage it has reached, and which institutions carry it.",
+      "Policy intelligence and monitoring: the Kenya policy tracker, legislative and budget monitoring, county governance, continental and global monitors.",
   },
   "/policy-tracker": {
     title: "Policy Tracker",
     description:
-      "A running ledger of national youth policy frameworks by position in the policy cycle, with sources and verification status.",
+      "A running ledger of Kenyan policies by position in the policy cycle, with sources and verification status.",
   },
   "/radar": {
     title: "Policy Radar",
     description:
-      "A live monitor over the Lab's records: five participation dimensions, per-country baselines and a rolling signal stream.",
+      "A live monitor over the Lab's records: participation dimensions, per-country baselines and a rolling signal stream.",
   },
   "/youth-participation": {
     title: "Youth Participation",
@@ -42,7 +42,55 @@ const ROUTES: Record<string, { title: string; description: string }> = {
   "/research": {
     title: "Research",
     description:
-      "Working papers, methods briefs and comparative notes, with the Lab's method published alongside its findings.",
+      "Four research clusters and nine programmes covering governance, the economy, international affairs and the future of inclusive governance.",
+  },
+  "/publications": {
+    title: "Publications",
+    description:
+      "Research reports, policy briefs, working papers, governance assessments and data reports from the Lab's research programmes.",
+  },
+  "/insights": {
+    title: "Insights",
+    description:
+      "Policy analysis and governance commentary from the Lab's researchers and contributors, edited and fact-checked.",
+  },
+  "/people": {
+    title: "People",
+    description:
+      "Leadership, programme directors, research fellows, associates and advisory council members of the Lab.",
+  },
+  "/events": {
+    title: "Dialogues & Events",
+    description:
+      "Policy dialogues, research roundtables, public forums and lectures convened by the Lab.",
+  },
+  "/partnerships": {
+    title: "Partnerships",
+    description:
+      "How the Lab collaborates with universities, research institutions, public bodies, regional organisations and independent researchers.",
+  },
+  "/get-involved": {
+    title: "Get Involved",
+    description:
+      "Fellowships, internships, associate researcher roles and other opportunities at the Lab.",
+  },
+  "/contact": {
+    title: "Contact",
+    description:
+      "General, research, media, partnership, fellowship and event enquiries to the Lab.",
+  },
+  "/africa-ai-policy-atlas": {
+    title: "Africa AI Policy Atlas",
+    description:
+      "The Lab's flagship intelligence product on African AI strategies, legislation, institutions and data governance.",
+  },
+  "/search": {
+    title: "Search",
+    description: "Search publications, commentary, projects, events, people and policy records.",
+  },
+  "/admin": {
+    title: "Administration",
+    description: "Institutional content and operations administration.",
   },
   "/projects": {
     title: "Projects",
@@ -77,7 +125,47 @@ const ROUTES: Record<string, { title: string; description: string }> = {
   "/about": {
     title: "About the Lab",
     description:
-      "Why the Youth Policy & Governance Lab publishes verifiable youth-participation records — and marks what cannot be verified.",
+      "An independent, Africa-centred policy research and governance initiative examining the policies, institutions and systems shaping Kenya, Africa and the wider world.",
+  },
+  "/research/": {
+    title: "Research programme",
+    description:
+      "Programme mandate, research questions, priority themes, current projects, publications and collaboration route.",
+  },
+  "/publications/": {
+    title: "Publication",
+    description:
+      "Abstract, findings, recommendations, methodology, citation formats and download for a Lab publication.",
+  },
+  "/insights/": {
+    title: "Insight",
+    description:
+      "Policy analysis and governance commentary from the Lab's researchers and contributors.",
+  },
+  "/people/": {
+    title: "Profile",
+    description:
+      "Role, expertise, publications and public engagements of a member of the Lab's research network.",
+  },
+  "/events/": {
+    title: "Event",
+    description:
+      "Programme, speakers, venue and registration for a Lab dialogue, roundtable or public forum.",
+  },
+  "/projects/": {
+    title: "Project",
+    description:
+      "Overview, research questions, timeline, outputs and team for a Lab research project.",
+  },
+  "/get-involved/": {
+    title: "Opportunity",
+    description:
+      "Eligibility, responsibilities, duration and application process for an opportunity at the Lab.",
+  },
+  "/policies/": {
+    title: "Institutional policy",
+    description:
+      "An approved institutional policy of the Kenya Policy & Governance Lab.",
   },
   "/dashboard": {
     title: "Briefing room",
@@ -130,9 +218,14 @@ export function useRouteMeta() {
     } else if (page) {
       title = `${page.title} · ${brand}`;
       description = page.lede?.trim() || assets.metaDescription;
-    } else if (ROUTES[pathname]) {
-      title = `${ROUTES[pathname].title} · ${brand}`;
-      description = ROUTES[pathname].description;
+    } else {
+      const exact = ROUTES[pathname];
+      const parent = pathname.replace(/\/[^/]+\/?$/, "/");
+      const matched = exact ?? (parent !== pathname ? ROUTES[parent] : undefined);
+      if (matched) {
+        title = `${matched.title} · ${brand}`;
+        description = matched.description;
+      }
     }
 
     document.title = title;

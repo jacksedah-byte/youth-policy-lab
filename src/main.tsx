@@ -38,6 +38,51 @@ const Glossary = lazy(() => import("./pages/Glossary.tsx"));
 const DynamicPage = lazy(() => import("./pages/DynamicPage.tsx"));
 const Briefing = lazy(() => import("./pages/Briefing.tsx"));
 
+// Institutional platform routes — publications, people, events, engagement.
+const Publications = lazy(() => import("./pages/Publications.tsx"));
+const PublicationDetail = lazy(() => import("./pages/PublicationDetail.tsx"));
+const Insights = lazy(() => import("./pages/Insights.tsx"));
+const InsightDetail = lazy(() => import("./pages/InsightDetail.tsx"));
+const People = lazy(() => import("./pages/People.tsx"));
+const PersonDetail = lazy(() => import("./pages/PersonDetail.tsx"));
+const ProgrammePage = lazy(() => import("./pages/Programme.tsx"));
+const ProjectDetail = lazy(() => import("./pages/ProjectDetail.tsx"));
+const Events = lazy(() => import("./pages/Events.tsx"));
+const EventDetail = lazy(() => import("./pages/EventDetail.tsx"));
+const GetInvolved = lazy(() => import("./pages/GetInvolved.tsx"));
+const OpportunityDetail = lazy(() => import("./pages/OpportunityDetail.tsx"));
+const Partnerships = lazy(() => import("./pages/Partnerships.tsx"));
+const ContactPage = lazy(() => import("./pages/Contact.tsx"));
+const AfricaAiPolicyAtlas = lazy(() => import("./pages/AfricaAiPolicyAtlas.tsx"));
+const InstitutionalPolicy = lazy(() => import("./pages/InstitutionalPolicy.tsx"));
+const SearchPage = lazy(() => import("./pages/Search.tsx"));
+const Admin = lazy(() => import("./pages/Admin.tsx"));
+
+// Kenya Policy Dialogues — dedicated event platform with its own identity.
+const DialoguesHome = lazy(() => import("./pages/dialogues/Home.tsx"));
+const DialoguesAbout = lazy(() => import("./pages/dialogues/About.tsx"));
+const DialoguesProgramme = lazy(() => import("./pages/dialogues/Programme.tsx"));
+const DialoguesSpeakers = lazy(() => import("./pages/dialogues/Speakers.tsx"));
+const DialoguesThemes = lazy(() => import("./pages/dialogues/Themes.tsx"));
+const DialogueThemeDetail = lazy(() =>
+  import("./pages/dialogues/Themes.tsx").then((m) => ({ default: m.DialogueThemeDetail })),
+);
+const DialoguesParticipants = lazy(() => import("./pages/dialogues/Participants.tsx"));
+const DialoguesPartnerships = lazy(() => import("./pages/dialogues/Partnerships.tsx"));
+const DialoguesResources = lazy(() => import("./pages/dialogues/Resources.tsx"));
+const DialoguesNews = lazy(() => import("./pages/dialogues/News.tsx"));
+const DialogueArticle = lazy(() =>
+  import("./pages/dialogues/News.tsx").then((m) => ({ default: m.DialogueArticle })),
+);
+const DialoguesContact = lazy(() => import("./pages/dialogues/Contact.tsx"));
+const DialoguesRegister = lazy(() => import("./pages/dialogues/Register.tsx"));
+const RegistrationStatus = lazy(() =>
+  import("./pages/dialogues/Register.tsx").then((m) => ({ default: m.RegistrationStatus })),
+);
+const DialoguesMedia = lazy(() => import("./pages/dialogues/Media.tsx"));
+const DialoguesLegal = lazy(() => import("./pages/dialogues/Legal.tsx"));
+const DialoguesAdmin = lazy(() => import("./pages/dialogues/Admin.tsx"));
+
 // Simple loading fallback for route transitions — on-brand, motion-backed.
 function RouteLoading() {
   return (
@@ -189,8 +234,24 @@ createRoot(document.getElementById("root")!).render(
                   </RequireAuth>
                 }
               />
-              <Route
-                path="/briefing"
+                            <Route path="/dialogues" element={<DialoguesHome />} />
+              <Route path="/dialogues/about" element={<DialoguesAbout />} />
+              <Route path="/dialogues/programme" element={<DialoguesProgramme />} />
+              <Route path="/dialogues/speakers" element={<DialoguesSpeakers />} />
+              <Route path="/dialogues/themes" element={<DialoguesThemes />} />
+              <Route path="/dialogues/themes/:slug" element={<DialogueThemeDetail />} />
+              <Route path="/dialogues/participants" element={<DialoguesParticipants />} />
+              <Route path="/dialogues/partnerships" element={<DialoguesPartnerships />} />
+              <Route path="/dialogues/resources" element={<DialoguesResources />} />
+              <Route path="/dialogues/news" element={<DialoguesNews />} />
+              <Route path="/dialogues/news/:slug" element={<DialogueArticle />} />
+              <Route path="/dialogues/contact" element={<DialoguesContact />} />
+              <Route path="/dialogues/register" element={<DialoguesRegister />} />
+              <Route path="/dialogues/registration/:reference" element={<RegistrationStatus />} />
+              <Route path="/dialogues/media" element={<DialoguesMedia />} />
+              <Route path="/dialogues/legal/:doc" element={<DialoguesLegal />} />
+              <Route path="/dialogues/admin" element={<DialoguesAdmin />} />
+              <Route path="/briefing"
                 element={
                   <RequireAuth
                     title="The briefing builder is private"
@@ -208,6 +269,34 @@ createRoot(document.getElementById("root")!).render(
               <Route path="/regional-comparisons" element={<RegionalComparisons />} />
               <Route path="/research" element={<Research />} />
               <Route path="/projects" element={<Projects />} />
+              <Route path="/projects/:slug" element={<ProjectDetail />} />
+              <Route path="/publications" element={<Publications />} />
+              <Route path="/publications/:slug" element={<PublicationDetail />} />
+              <Route path="/insights" element={<Insights />} />
+              <Route path="/insights/:slug" element={<InsightDetail />} />
+              <Route path="/people" element={<People />} />
+              <Route path="/people/:slug" element={<PersonDetail />} />
+              <Route path="/research/:slug" element={<ProgrammePage />} />
+              <Route path="/events" element={<Events />} />
+              <Route path="/events/:slug" element={<EventDetail />} />
+              <Route path="/get-involved" element={<GetInvolved />} />
+              <Route path="/get-involved/:slug" element={<OpportunityDetail />} />
+              <Route path="/partnerships" element={<Partnerships />} />
+              <Route path="/contact" element={<ContactPage />} />
+              <Route path="/africa-ai-policy-atlas" element={<AfricaAiPolicyAtlas />} />
+              <Route path="/policies/:slug" element={<InstitutionalPolicy />} />
+              <Route path="/search" element={<SearchPage />} />
+              <Route
+                path="/admin"
+                element={
+                  <RequireAuth
+                    title="Administration is private"
+                    description="Sign in with an authorised institutional account to manage content and operations."
+                  >
+                    <Admin />
+                  </RequireAuth>
+                }
+              />
               <Route path="/indicators" element={<Indicators />} />
               <Route path="/documents" element={<Documents />} />
               <Route path="/timeline" element={<Timeline />} />

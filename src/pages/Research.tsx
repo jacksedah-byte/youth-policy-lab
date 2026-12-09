@@ -1,199 +1,229 @@
-import { useMemo, useState } from "react";
 import { Link } from "react-router";
-import { ArrowUpRight, BookOpen, FileCheck2, ScrollText } from "lucide-react";
-import { useSiteContent } from "@/lib/cms";
+import { useQuery } from "convex/react";
+import { ArrowRight, Compass, Globe2, Layers, Radar } from "lucide-react";
+import { api } from "@/convex/_generated/api";
 import { PageShell, PageIntro } from "@/components/SiteChrome";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-
-type Kind = "Working paper" | "Methods brief" | "Comparative note" | "Data release";
-
-interface Paper {
-  id: string;
-  kind: Kind;
-  title: string;
-  abstract: string;
-  meta: string;
-  date: string;
-  tone: string;
-  icon: typeof ScrollText;
-}
-
-const PAPERS: Paper[] = [
-  {
-    id: "reserved-seats",
-    kind: "Working paper",
-    title: "Reserved seats and the substance of youth representation",
-    abstract:
-      "Reserved seats are the strongest institutional guarantee of youth presence — and the easiest to hollow out. This paper compares the Ugandan electoral-college model with list-based systems to ask when presence converts into influence.",
-    meta: "Uganda · Tanzania · Kenya · 14 pp.",
-    date: "August 2026",
-    tone: "text-forest",
-    icon: ScrollText,
-  },
-  {
-    id: "no-index",
-    kind: "Methods brief",
-    title: "Verifying youth policy records without inventing indices",
-    abstract:
-      "Why the Lab records policy status instead of composite scores, how records are sourced and dated, and why absence of evidence is published as a gap rather than estimated away.",
-    meta: "Lab Methods Series · 6 pp.",
-    date: "July 2026",
-    tone: "text-violet",
-    icon: BookOpen,
-  },
-  {
-    id: "budget-question",
-    kind: "Comparative note",
-    title: "Youth agencies and the budget question",
-    abstract:
-      "Nine countries, one test: does the youth institution control money? A short comparison of agency mandates, fund capitalisation and disbursement records.",
-    meta: "9-country comparison · 11 pp.",
-    date: "June 2026",
-    tone: "text-[#6b5b34]",
-    icon: FileCheck2,
-  },
-  {
-    id: "councils-statute",
-    kind: "Working paper",
-    title: "Youth councils between statute and practice",
-    abstract:
-      "National youth councils exist across the continent on paper. This paper traces what their founding statutes promise against documented budgets, staffing and meeting records.",
-    meta: "6-country comparison · 18 pp.",
-    date: "May 2026",
-    tone: "text-forest",
-    icon: ScrollText,
-  },
-  {
-    id: "coverage-q2",
-    kind: "Data release",
-    title: "Observatory coverage update — Q2 2026",
-    abstract:
-      "Eleven new and revised African records, five partial records upgraded, and the full changelog behind the current map. Includes the source register for every changed field.",
-    meta: "54-state register · changelog",
-    date: "April 2026",
-    tone: "text-violet",
-    icon: BookOpen,
-  },
-  {
-    id: "age-of-structures",
-    kind: "Comparative note",
-    title: "The age of youth structures",
-    abstract:
-      "From Nigeria's NYSC (1973) to Uganda's youth seats (1995) to Kenya's devolved county forums (2010s) — a short history of when African youth institutions were built, and what that timing explains.",
-    meta: "Historical series · 9 pp.",
-    date: "March 2026",
-    tone: "text-[#6b5b34]",
-    icon: FileCheck2,
-  },
-];
-
-const KINDS: (Kind | "All")[] = ["All", "Working paper", "Methods brief", "Comparative note", "Data release"];
+import { Button } from "@/components/ui/button";
+import { APPROACH, CLUSTERS, INSTITUTION, PROGRAMMES } from "@/lib/institution";
+import {
+  Callout,
+  EmptyList,
+  PublicationCard,
+  SectionHead,
+} from "@/components/institutional/Kit";
 
 export default function Research() {
-  const content = useSiteContent();
-  const [kind, setKind] = useState<(typeof KINDS)[number]>("All");
-
-  const papers = useMemo(
-    () => (kind === "All" ? PAPERS : PAPERS.filter((p) => p.kind === kind)),
-    [kind],
-  );
+  const latest = useQuery(api.content.listPublications, { limit: 3 });
+  const projects = useQuery(api.content.listProjects, { status: "active" });
 
   return (
     <PageShell>
       <PageIntro
-        eyebrow={content["intro.research.eyebrow"]}
-        title={content["intro.research.title"]}
-        lede={content["intro.research.lede"]}
-        accent="violet"
+        eyebrow="Research"
+        title="Four clusters. Nine programmes. One standard of evidence."
+        lede={INSTITUTION.descriptor}
       />
 
-      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <Tabs value={kind} onValueChange={(v) => setKind(v as (typeof KINDS)[number])}>
-            <TabsList className="bg-muted">
-              {KINDS.map((k) => (
-                <TabsTrigger key={k} value={k}>
-                  {k === "Comparative note" ? "Notes" : k === "Data release" ? "Data" : k === "Working paper" ? "Papers" : "Methods"}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-          </Tabs>
-          <p className="num text-xs text-muted-foreground">
-            {papers.length} publication{papers.length === 1 ? "" : "s"}
-          </p>
-        </div>
-
-        <div className="mt-8 grid gap-5 md:grid-cols-2">
-          {papers.map((p) => (
-            <article
-              key={p.id}
-              className="thin-frame group flex flex-col rounded-xl bg-card p-6 transition-all hover:-translate-y-0.5 hover:shadow-[0_16px_40px_-24px_rgba(17,19,21,0.45)]"
-            >
-              <div className="flex items-center justify-between">
-                <p className={`eyebrow ${p.tone}`}>{p.kind}</p>
-                <p.icon className="size-4 text-muted-foreground transition-colors group-hover:text-forest" />
-              </div>
-              <h2 className="mt-4 font-serif-display text-2xl leading-snug tracking-tight">
-                {p.title}
-              </h2>
-              <p className="mt-3 flex-1 text-sm leading-relaxed text-muted-foreground">
-                {p.abstract}
-              </p>
-              <div className="mt-5 flex items-center justify-between border-t border-border/70 pt-4">
-                <p className="num text-[11px] text-muted-foreground">
-                  {p.meta} · {p.date}
+      <section className="border-b border-border/70 bg-card">
+        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+          <SectionHead
+            eyebrow="Research architecture"
+            title="How the Lab organises its intellectual work."
+            lede="Each programme carries a mandate, standing research questions, priority themes and a defined set of outputs. Programmes are the unit of authorship, review and publication."
+          />
+          <div className="mt-8 grid gap-5 md:grid-cols-2">
+            {CLUSTERS.map((cluster) => (
+              <div key={cluster.id} className="thin-frame rounded-xl bg-paper p-6">
+                <div className="flex items-center justify-between">
+                  <p className="eyebrow text-violet">{cluster.short}</p>
+                  <span className="num text-[10px] text-muted-foreground">
+                    {cluster.programmes.length} programme{cluster.programmes.length === 1 ? "" : "s"}
+                  </span>
+                </div>
+                <h3 className="mt-2 font-serif-display text-2xl leading-snug tracking-tight">
+                  {cluster.title}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                  {cluster.summary}
                 </p>
-                <span className="inline-flex items-center gap-1 text-xs font-semibold text-forest opacity-0 transition-opacity group-hover:opacity-100">
-                  Read
-                  <ArrowUpRight className="size-3.5" />
-                </span>
-              </div>
-            </article>
-          ))}
-        </div>
-
-        {/* Method standards */}
-        <div className="grain mt-14 rounded-2xl bg-forest-deep p-8 text-paper sm:p-10">
-          <p className="eyebrow text-sand">Method standards</p>
-          <h2 className="mt-3 max-w-2xl font-serif-display text-2xl leading-tight sm:text-3xl">
-            Four rules every record obeys.
-          </h2>
-          <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              {
-                n: "01",
-                t: "Cited or absent",
-                b: "A field is filled only when a public source can be named. Otherwise the field stays empty and the record says so.",
-              },
-              {
-                n: "02",
-                t: "Status, not scores",
-                b: "The Lab records where a framework sits in the policy cycle. It publishes no composite indices.",
-              },
-              {
-                n: "03",
-                t: "Dated forever",
-                b: "Every record carries a last-updated stamp. Older records are candidates for review, not silent truths.",
-              },
-              {
-                n: "04",
-                t: "Gaps are findings",
-                b: "A grey country on the map is a reported absence of verified evidence — itself a result.",
-              },
-            ].map((r) => (
-              <div key={r.n} className="border-t border-white/15 pt-4">
-                <p className="num text-xs text-sand">{r.n}</p>
-                <p className="mt-2 text-sm font-semibold tracking-tight">{r.t}</p>
-                <p className="mt-1.5 text-[13px] leading-relaxed text-paper/65">{r.b}</p>
+                <ul className="mt-4 space-y-1.5 border-t border-border/70 pt-4">
+                  {PROGRAMMES.filter((p) => p.clusterId === cluster.id).map((p) => (
+                    <li key={p.slug}>
+                      <Link
+                        to={`/research/${p.slug}`}
+                        className="flex items-center justify-between gap-2 text-sm text-foreground transition-colors hover:text-violet"
+                      >
+                        <span>
+                          <span className="num mr-2 text-[11px] text-muted-foreground">
+                            {String(p.number).padStart(2, "0")}
+                          </span>
+                          {p.title}
+                        </span>
+                        <ArrowRight className="size-3.5 shrink-0 text-muted-foreground" />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
               </div>
             ))}
           </div>
-          <Link
-            to="/observatory"
-            className="mt-8 inline-block rounded-md bg-sand px-5 py-2.5 text-sm font-semibold text-forest-deep transition-colors hover:bg-sand/90"
-          >
-            See the standards applied in the Observatory
-          </Link>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+        <SectionHead
+          eyebrow="Programmes"
+          title="Nine research programmes."
+          lede="Open a programme for its mandate, research questions, priority themes, current projects, publications and collaboration route."
+          href="/publications"
+          linkLabel="See all publications"
+        />
+        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {PROGRAMMES.map((p) => (
+            <Link
+              key={p.slug}
+              to={`/research/${p.slug}`}
+              className="thin-frame group flex flex-col rounded-xl bg-card p-5 transition-all hover:-translate-y-0.5 hover:border-violet/40"
+            >
+              <div className="flex items-center justify-between">
+                <span className="num text-[10px] tracking-[0.16em] text-violet uppercase">
+                  Programme {String(p.number).padStart(2, "0")}
+                </span>
+                {p.flagship && (
+                  <span className="rounded-full bg-violet/10 px-2 py-0.5 text-[9px] font-semibold tracking-wide text-violet uppercase">
+                    Flagship
+                  </span>
+                )}
+              </div>
+              <h3 className="mt-2 text-[15px] leading-snug font-semibold tracking-tight">
+                {p.title}
+              </h3>
+              <p className="mt-2 flex-1 text-[13px] leading-relaxed text-muted-foreground">
+                {p.summary}
+              </p>
+              <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-violet">
+                Open programme
+                <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+              </span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <section className="border-y border-border/70 bg-card">
+        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+          <SectionHead
+            eyebrow="Approach"
+            title={INSTITUTION.approach}
+            lede="Five functions that run across every programme. Research is where the cycle starts, not where it ends."
+          />
+          <ol className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            {APPROACH.map((step) => (
+              <li key={step.step} className="border-t border-border pt-4">
+                <p className="num text-xs text-violet">{step.step}</p>
+                <p className="mt-2 text-sm font-semibold tracking-tight">{step.title}</p>
+                <p className="mt-1.5 text-[13px] leading-relaxed text-muted-foreground">
+                  {step.body}
+                </p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+        <SectionHead
+          eyebrow="Latest research"
+          title="Newest approved publications."
+          lede="Only approved records appear here. Drafts remain private to the editorial team."
+          href="/publications"
+          linkLabel="Open the library"
+        />
+        {latest === undefined ? (
+          <p className="mt-6 text-sm text-muted-foreground">Loading records…</p>
+        ) : latest.length === 0 ? (
+          <div className="mt-6">
+            <EmptyList
+              title="No publications are approved yet."
+              body="The publication library opens with the Lab's first approved research. Until then, programme pages carry the research design: mandates, questions and planned outputs."
+            />
+          </div>
+        ) : (
+          <div className="mt-6 grid gap-5 md:grid-cols-3">
+            {latest.map((p) => (
+              <PublicationCard key={p._id} publication={p} />
+            ))}
+          </div>
+        )}
+
+        <div className="mt-10 grid gap-4 md:grid-cols-3">
+          {[
+            {
+              icon: Layers,
+              title: "Active projects",
+              body: projects?.length
+                ? `${projects.length} active research instrument${projects.length === 1 ? "" : "s"} in the project directory.`
+                : "Project instruments are published in the projects directory once approved.",
+              href: "/projects",
+              cta: "Open projects",
+            },
+            {
+              icon: Radar,
+              title: "Policy Observatory",
+              body: "Trackers and monitors for policy, legislation, public finance, county governance and continental developments.",
+              href: "/observatory",
+              cta: "Open the Observatory",
+            },
+            {
+              icon: Globe2,
+              title: "Africa AI Policy Atlas",
+              body: "The Lab's flagship intelligence product on African AI strategy, legislation and institutions.",
+              href: "/africa-ai-policy-atlas",
+              cta: "About the Atlas",
+            },
+          ].map((card) => (
+            <div key={card.title} className="thin-frame rounded-xl bg-card p-5">
+              <card.icon className="size-5 text-violet" />
+              <p className="mt-3 text-[15px] font-semibold tracking-tight">{card.title}</p>
+              <p className="mt-1.5 text-[13px] leading-relaxed text-muted-foreground">
+                {card.body}
+              </p>
+              <Link
+                to={card.href}
+                className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-violet"
+              >
+                {card.cta}
+                <ArrowRight className="size-3.5" />
+              </Link>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-10">
+          <Callout title="Research independence">
+            The Lab publishes its methodology, funding disclosure and correction process. Editorial
+            decisions rest with the research leadership, not with funders or partners. Read the{" "}
+            <Link to="/policies/research-independence" className="underline">
+              research independence statement
+            </Link>{" "}
+            and the{" "}
+            <Link to="/policies/research-ethics" className="underline">
+              research ethics policy
+            </Link>
+            .
+          </Callout>
+        </div>
+
+        <div className="mt-8 flex flex-wrap gap-2">
+          <Button asChild className="bg-violet text-paper hover:bg-violet-soft">
+            <Link to="/publications">
+              <Compass className="size-4" />
+              Browse publications
+            </Link>
+          </Button>
+          <Button asChild variant="outline">
+            <Link to="/partnerships">Propose a research collaboration</Link>
+          </Button>
         </div>
       </section>
     </PageShell>

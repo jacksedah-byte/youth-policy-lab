@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /dashboard
+Disallow: /briefing
+Disallow: /cms
+
+Sitemap: https://policygovernancelab.jacksedah.online/sitemap.xml

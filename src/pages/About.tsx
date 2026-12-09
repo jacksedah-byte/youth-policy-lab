@@ -1,197 +1,272 @@
-import { useMemo } from "react";
-import { Link, useSearchParams } from "react-router";
-import { ArrowRight, Compass, Flag, Target } from "lucide-react";
-import { useSiteContent } from "@/lib/cms";
+import { Link } from "react-router";
+import { ArrowRight, Compass, Globe2, Layers, ShieldCheck, Target } from "lucide-react";
 import { PageShell, PageIntro } from "@/components/SiteChrome";
-import { AfricaMap } from "@/components/map/PolicyMap";
 import { Button } from "@/components/ui/button";
-import { COVERAGE, RECORD_BY_ID } from "@/lib/mapData";
-
-const TIMELINE = [
-  {
-    year: "Phase I",
-    title: "Frame the question",
-    body: "Define what participation means institutionally — voice, presence, influence, co-decision — and reject score-based shortcuts.",
-  },
-  {
-    year: "Phase II",
-    title: "Build the Africa record",
-    body: "Structured country records from cited public sources: frameworks, institutions, mechanisms and their documented limits.",
-  },
-  {
-    year: "Phase III",
-    title: "Widen the comparison set",
-    body: "Partial records across five other regions, so African systems are never described in a vacuum.",
-  },
-  {
-    year: "Phase IV",
-    title: "Open the observatory",
-    body: "Publish the maps, the tracker and the method — gaps included — for researchers, institutions and young people themselves.",
-  },
-];
+import {
+  APPROACH,
+  CLUSTERS,
+  GEOGRAPHIES,
+  INSTITUTION,
+  PROGRAMMES,
+  VALUES,
+} from "@/lib/institution";
+import { POLICIES } from "@/lib/policies";
+import { Callout, SectionHead } from "@/components/institutional/Kit";
 
 export default function About() {
-  const content = useSiteContent();
-  const [searchParams] = useSearchParams();
-  const preselected = searchParams.get("country");
-
-  const highlightedRecord = useMemo(
-    () => (preselected ? RECORD_BY_ID.get(preselected) : undefined),
-    [preselected],
-  );
-
   return (
     <PageShell>
       <PageIntro
-        eyebrow={content["intro.about.eyebrow"]}
-        title={content["intro.about.title"]}
-        lede={content["intro.about.lede"]}
+        eyebrow="About the Lab"
+        title="An independent, Africa-centred policy institution."
+        lede={INSTITUTION.descriptor}
         accent="sage"
       />
 
-      {/* Principles */}
+      <section className="border-b border-border/70 bg-card">
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1.35fr_1fr] lg:px-8">
+          <div>
+            <p className="eyebrow text-violet">Who we are</p>
+            <h2 className="mt-3 font-serif-display text-3xl leading-tight tracking-tight">
+              Understanding policy. Strengthening institutions. Shaping Africa's future.
+            </h2>
+            <div className="mt-4 space-y-3 text-[15px] leading-relaxed text-foreground/85">
+              <p>
+                The Lab investigates the policies, institutions and governance systems shaping
+                Kenya, Africa and the wider world. Its work spans public administration and
+                devolution, democratic and constitutional practice, economic and fiscal policy,
+                social development, diplomacy and security, technology and artificial
+                intelligence, climate governance, and inclusion.
+              </p>
+              <p>
+                The Lab is independent. It is not a campaign, an advocacy coalition or a
+                consultancy. It publishes what the evidence supports, states its methods in public,
+                and marks what it cannot verify rather than estimating it.
+              </p>
+              <p>
+                Youth governance, where the Lab began, remains one programme among nine. It is held
+                to the same evidentiary standard as every other part of the institution.
+              </p>
+            </div>
+            <p className="num mt-6 text-[11px] tracking-[0.2em] text-violet uppercase">
+              {INSTITUTION.slogan}
+            </p>
+          </div>
+
+          <div className="space-y-4">
+            <div className="thin-frame rounded-xl bg-paper p-6">
+              <p className="flex items-center gap-2 eyebrow text-violet-soft">
+                <Target className="size-4" />
+                Mission
+              </p>
+              <p className="mt-2 text-sm leading-relaxed text-foreground/85">
+                To generate independent, interdisciplinary and evidence-informed research that
+                strengthens public policy, institutional effectiveness and governance across Kenya
+                and Africa.
+              </p>
+            </div>
+            <div className="thin-frame rounded-xl bg-paper p-6">
+              <p className="flex items-center gap-2 eyebrow text-violet-soft">
+                <Compass className="size-4" />
+                Vision
+              </p>
+              <p className="mt-2 text-sm leading-relaxed text-foreground/85">
+                A future in which effective institutions, informed public policy and accountable
+                governance contribute to inclusive, sustainable and democratic societies.
+              </p>
+            </div>
+            <div className="thin-frame rounded-xl bg-paper p-6">
+              <p className="flex items-center gap-2 eyebrow text-violet-soft">
+                <Layers className="size-4" />
+                Approach
+              </p>
+              <p className="mt-2 text-sm leading-relaxed text-foreground/85">
+                {INSTITUTION.approach}
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-        <div className="grid gap-5 md:grid-cols-3">
-          {[
-            {
-              icon: Compass,
-              title: "A laboratory, not a campaign",
-              body: "The Lab studies how participation works as an institutional fact — mechanisms, mandates, budgets — rather than advocating from the data it holds.",
-            },
-            {
-              icon: Target,
-              title: "Comparative by construction",
-              body: "African records sit inside a six-region comparison set. No system is described only by reference to itself.",
-            },
-            {
-              icon: Flag,
-              title: "Honest about absence",
-              body: "Where no verified record exists, the map goes grey. Silence in the data is reported, labelled and dated — never interpolated.",
-            },
-          ].map((p) => (
-            <div key={p.title} className="thin-frame rounded-xl bg-card p-6">
-              <p.icon className="size-5 text-violet" />
-              <p className="mt-3 text-[15px] font-semibold tracking-tight">{p.title}</p>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{p.body}</p>
+        <SectionHead
+          eyebrow="Values"
+          title="Ten commitments that govern the work."
+          lede="These are operating commitments, not decoration. They are the standard against which the Lab's output can be judged."
+        />
+        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          {VALUES.map((value, i) => (
+            <div key={value.title} className="border-t border-border pt-4">
+              <p className="num text-[10px] text-violet">{String(i + 1).padStart(2, "0")}</p>
+              <p className="mt-2 text-sm font-semibold tracking-tight">{value.title}</p>
+              <p className="mt-1.5 text-[12px] leading-relaxed text-muted-foreground">
+                {value.body}
+              </p>
             </div>
           ))}
         </div>
       </section>
 
-      {/* Timeline + mini map */}
       <section className="border-y border-border/70 bg-card">
-        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[1.1fr_0.9fr] lg:px-8">
+        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+          <SectionHead
+            eyebrow="Our approach"
+            title="Five institutional functions."
+            lede="Research is the beginning of the cycle, not the whole of it."
+          />
+          <ol className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            {APPROACH.map((step) => (
+              <li key={step.step} className="rounded-lg border border-border/70 bg-paper p-4">
+                <p className="num text-xs text-violet">{step.step}</p>
+                <p className="mt-1.5 text-sm font-semibold tracking-tight">{step.title}</p>
+                <p className="mt-1 text-[12px] leading-relaxed text-muted-foreground">
+                  {step.body}
+                </p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+        <SectionHead
+          eyebrow="Geographical focus"
+          title="Kenya first, then the region, the continent and the world."
+          lede="The Lab does not treat Africa as a case study. African records are compared with each other before any external comparison is made."
+        />
+        <div className="mt-8 grid gap-4 md:grid-cols-2">
+          {GEOGRAPHIES.map((geo) => (
+            <div key={geo.id} className="thin-frame rounded-xl bg-card p-6">
+              <div className="flex items-center justify-between">
+                <h3 className="font-serif-display text-2xl tracking-tight">{geo.title}</h3>
+                <Globe2 className="size-4 text-violet" />
+              </div>
+              <p className="eyebrow mt-1 text-violet-soft">{geo.role}</p>
+              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{geo.body}</p>
+              <ul className="mt-3 flex flex-wrap gap-1.5">
+                {geo.focus.map((f) => (
+                  <li
+                    key={f}
+                    className="rounded-full bg-muted px-2.5 py-1 text-[11px] text-muted-foreground"
+                  >
+                    {f}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="border-y border-border/70 bg-card">
+        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+          <SectionHead
+            eyebrow="Research architecture"
+            title="Four clusters, nine programmes."
+            href="/research"
+            linkLabel="Open research"
+          />
+          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {CLUSTERS.map((cluster) => (
+              <div key={cluster.id} className="rounded-lg border border-border/70 bg-paper p-5">
+                <p className="text-sm font-semibold tracking-tight">{cluster.title}</p>
+                <ul className="mt-2 space-y-1">
+                  {PROGRAMMES.filter((p) => p.clusterId === cluster.id).map((p) => (
+                    <li key={p.slug}>
+                      <Link
+                        to={`/research/${p.slug}`}
+                        className="text-[12px] leading-relaxed text-muted-foreground hover:text-violet"
+                      >
+                        {p.title}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+        <div className="grid gap-8 lg:grid-cols-[1fr_1fr]">
           <div>
-            <p className="eyebrow text-violet">How the Lab works</p>
-            <h2 className="mt-3 font-serif-display text-3xl leading-tight tracking-tight">
-              Four phases, one standard of evidence.
-            </h2>
-            <ol className="mt-8 space-y-0">
-              {TIMELINE.map((t, i) => (
-                <li key={t.year} className="relative flex gap-5 pb-8 last:pb-0">
-                  {i < TIMELINE.length - 1 && (
-                    <span
-                      aria-hidden
-                      className="absolute top-8 left-[13px] h-[calc(100%-2rem)] w-px bg-border"
-                    />
-                  )}
-                  <span className="num z-10 grid size-7 shrink-0 place-items-center rounded-full bg-forest text-[10px] font-semibold text-paper">
-                    {i + 1}
-                  </span>
-                  <div>
-                    <p className="num text-[10px] tracking-[0.16em] text-violet-soft uppercase">
-                      {t.year}
-                    </p>
-                    <p className="mt-1 text-[15px] font-semibold tracking-tight">
-                      {t.title}
-                    </p>
-                    <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                      {t.body}
-                    </p>
-                  </div>
+            <SectionHead
+              eyebrow="Institutional governance"
+              title="How the Lab is run."
+              lede="Leadership, programme direction, fellowships and advisory functions are published when appointments are confirmed. The Lab publishes no assumed appointments."
+            />
+            <ul className="mt-5 space-y-2 text-sm text-muted-foreground">
+              {[
+                "Founder and executive leadership",
+                "Research and policy leadership",
+                "Programme directors",
+                "Research fellows and associates",
+                "Advisory council",
+                "Institutional partners",
+              ].map((role) => (
+                <li key={role} className="flex gap-2">
+                  <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-violet/50" />
+                  {role}
                 </li>
               ))}
-            </ol>
+            </ul>
+            <div className="mt-5 flex flex-wrap gap-2">
+              <Button asChild variant="outline">
+                <Link to="/people">People directory</Link>
+              </Button>
+              <Button asChild variant="outline">
+                <Link to="/policies/governance">Governance framework</Link>
+              </Button>
+            </div>
           </div>
 
-          <div className="flex flex-col justify-center">
-            <div className="thin-frame grain overflow-hidden rounded-xl bg-forest-deep p-4 text-paper">
-              <p className="num px-1 pb-2 text-[10px] tracking-[0.16em] text-paper/60 uppercase">
-                {highlightedRecord
-                  ? `Record preview — ${highlightedRecord.name}`
-                  : "The working map"}
-              </p>
-              <AfricaMap interactive={false} className="px-1 pb-2" />
-              <div className="grid grid-cols-3 gap-2 border-t border-white/10 pt-3 text-center">
-                <div>
-                  <p className="num text-xl font-semibold text-sand">
-                    {COVERAGE.covered}
-                  </p>
-                  <p className="text-[10px] leading-tight text-paper/55">
-                    structured records
-                  </p>
-                </div>
-                <div>
-                  <p className="num text-xl font-semibold text-violet-soft">
-                    {COVERAGE.partial}
-                  </p>
-                  <p className="text-[10px] leading-tight text-paper/55">
-                    partial records
-                  </p>
-                </div>
-                <div>
-                  <p className="num text-xl font-semibold text-paper/80">
-                    {COVERAGE.totalAfrica}
-                  </p>
-                  <p className="text-[10px] leading-tight text-paper/55">
-                    states mapped
-                  </p>
-                </div>
-              </div>
+          <div>
+            <SectionHead
+              eyebrow="Independence and ethics"
+              title="The rules the Lab holds itself to."
+            />
+            <div className="mt-5 grid gap-2">
+              {POLICIES.map((policy) => (
+                <Link
+                  key={policy.slug}
+                  to={`/policies/${policy.slug}`}
+                  className="group flex items-start justify-between gap-3 rounded-lg border border-border/70 bg-card p-4 hover:border-violet/40"
+                >
+                  <div>
+                    <p className="text-sm font-semibold tracking-tight">{policy.title}</p>
+                    <p className="mt-0.5 text-[12px] leading-relaxed text-muted-foreground">
+                      {policy.summary}
+                    </p>
+                  </div>
+                  <ArrowRight className="mt-1 size-4 shrink-0 text-muted-foreground group-hover:text-violet" />
+                </Link>
+              ))}
             </div>
-            <Button
-              asChild
-              variant="outline"
-              className="mt-4 border-forest/30 text-forest hover:bg-forest/5 hover:text-forest"
-            >
-              <Link to="/observatory">
-                Open the live observatory
-                <ArrowRight className="ml-1 size-4" />
-              </Link>
-            </Button>
           </div>
         </div>
-      </section>
 
-      {/* FAQ-ish editorial */}
-      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-        <p className="eyebrow text-violet">Questions the Lab expects</p>
-        <div className="mt-8 grid gap-x-12 gap-y-8 md:grid-cols-2">
-          {[
-            {
-              q: "Why no scores or rankings?",
-              a: "Composite indices hide the assumptions that produce them. The Lab records what a framework is called, which institution carries it and what stage it has reached — checkable facts a reader can trace.",
-            },
-            {
-              q: "What counts as a 'partial' record?",
-              a: "A country where some fields are verified — a framework name, an institution — but the rest could not be confirmed from public sources. Partial records are purple on the map and dated like any other.",
-            },
-            {
-              q: "Who is this for?",
-              a: "Researchers who need comparable starting points, institutions that design participation mechanisms, and young people who want to see exactly how their country's arrangements compare.",
-            },
-            {
-              q: "How often are records revised?",
-              a: "Continuously. Each record carries its last-updated date; the tracker's changelog in the Research section lists every field-level change by quarter.",
-            },
-          ].map((f) => (
-            <div key={f.q}>
-              <p className="font-serif-display text-xl leading-snug text-foreground">
-                {f.q}
-              </p>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{f.a}</p>
-            </div>
-          ))}
+        <div className="mt-10">
+          <Callout title="A note on what you will not find here">
+            The Lab does not publish invented statistics, unverified partnerships, assumed
+            appointments, unconfirmed speakers or rankings. Where a record is incomplete, the page
+            says so.{" "}
+            <Link to="/methodology" className="underline">
+              Read the methodology
+            </Link>{" "}
+            or the{" "}
+            <Link to="/policies/editorial-policy" className="underline">
+              editorial policy
+            </Link>
+            .
+          </Callout>
+        </div>
+
+        <div className="mt-8 flex flex-wrap items-center gap-3">
+          <ShieldCheck className="size-4 text-violet" />
+          <p className="text-sm text-muted-foreground">
+            The Lab is independent of government, political parties and commercial interests.
+          </p>
         </div>
       </section>
     </PageShell>

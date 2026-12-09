@@ -12,21 +12,30 @@ import { ALLOWED_EMAILS } from "@/convex/auth/allowlist";
 /* ------------------------------------------------------------------ */
 
 export const DEFAULTS: Record<string, string> = {
-  // Brand / chrome
-  "brand.name": "Youth Policy & Governance Lab",
-  "brand.tagline": "Evidence · Participation · Policy",
+  // Brand / chrome — the institutional name stays configurable until the
+  // final name is confirmed. Editing `brand.name` renames the whole site.
+  "brand.name": "Kenya Policy & Governance Lab",
+  "brand.tagline": "Ideas · Evidence · Impact",
+  "brand.slogan": "IDEAS. EVIDENCE. IMPACT.",
   "brand.footerBlurb":
-    "An evidence-led observatory tracking how young people participate in policymaking, governance and institutional decision-making across Africa and around the world.",
-  "brand.footerNote": "Where participation meets policy power",
+    "An independent, Africa-centred policy research and governance initiative examining the policies, institutions and systems shaping Kenya, Africa and the wider world.",
+  "brand.footerNote": "Research · Analyse · Monitor · Convene · Recommend",
+  "footer.independence":
+    "The Lab chooses its research questions, methods and conclusions. No funder, partner or government holds approval over findings. Funding and conflicts of interest are disclosed alongside the work.",
+  "social.x": "",
+  "social.linkedin": "",
+  "contact.email": "",
+  "contact.phone": "",
+  "contact.address": "Nairobi, Kenya",
 
   // Hero
-  "hero.eyebrow": "Youth Policy & Governance Lab",
-  "hero.titleA": "Where youth participation",
-  "hero.titleB": "policy power.",
+  "hero.eyebrow": "Kenya Policy & Governance Lab",
+  "hero.titleA": "Understanding policy. Strengthening institutions.",
+  "hero.titleB": "Shaping Africa's future.",
   "hero.lede":
-    "An evidence-led platform tracking how young people participate in policymaking, governance and institutional decision-making across Africa and around the world.",
-  "hero.primaryCta": "Explore the Observatory",
-  "hero.secondaryCta": "View Regional Comparisons",
+    "We investigate the policies, institutions and governance systems shaping Kenya, Africa and the wider world. Through independent research, policy intelligence and strategic dialogue, we generate evidence and ideas that contribute to better public decision-making.",
+  "hero.primaryCta": "Explore Our Research",
+  "hero.secondaryCta": "Read Our Publications",
   "hero.mapLabel": "Observatory — Africa",
   "hero.mapCaption":
     "Hover any country — every shape is real Natural Earth geography.",
@@ -97,6 +106,7 @@ export const DEFAULTS: Record<string, string> = {
 
   // Navigation
   "nav.home": "Home",
+  "nav.dialogues": "Policy Dialogues",
   "nav.observatory": "Observatory",
   "nav.policy-tracker": "Policy Tracker",
   "nav.radar": "Radar",
@@ -248,9 +258,9 @@ export interface AssetsConfig {
 export const ASSETS_DEFAULT: AssetsConfig = {
   logoUrl: "",
   faviconUrl: "/logo.svg",
-  siteTitle: "Youth Policy & Governance Lab",
+  siteTitle: "Kenya Policy & Governance Lab",
   metaDescription:
-    "An evidence-led platform tracking how young people participate in policymaking, governance and institutional decision-making across Africa and around the world.",
+    "An independent, Africa-centred policy research and governance initiative examining the policies, institutions and systems shaping Kenya, Africa and the wider world.",
 };
 
 /** Reactive asset config. Logo URL empty means "use the built-in wordmark glyph". */
